@@ -369,6 +369,18 @@ public class POC2026Module : AbpModule
             {
                 /* Using physical files in development, so we don't need to recompile on changes */
                 options.FileSets.ReplaceEmbeddedByPhysical<POC2026Module>(hostingEnvironment.ContentRootPath);
+
+                var bbayWebPath = Path.GetFullPath(Path.Combine(hostingEnvironment.ContentRootPath, "..", "modules", "bbay", "src", "BBAY.Web"));
+                if (Directory.Exists(bbayWebPath))
+                {
+                    options.FileSets.ReplaceEmbeddedByPhysical<BBAYWebModule>(bbayWebPath);
+                }
+
+                var bbayDomainSharedPath = Path.GetFullPath(Path.Combine(hostingEnvironment.ContentRootPath, "..", "modules", "bbay", "src", "BBAY.Domain.Shared"));
+                if (Directory.Exists(bbayDomainSharedPath))
+                {
+                    options.FileSets.ReplaceEmbeddedByPhysical<BBAYDomainSharedModule>(bbayDomainSharedPath);
+                }
             }
         });
     }
