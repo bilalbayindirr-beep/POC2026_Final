@@ -2,7 +2,7 @@
 
 ## 1. BBAY Modülü DDD Tasarım Kararları
 
-> İlgili mimari diyagramlar: [Sistem & Alt Bağlam Topolojisi](system-architecture.svg) • [Aggregate & Davranış Haritası](domain-aggregates-and-behaviors.svg) • [DDD Katman Bağımlılıkları](ddd-layer-dependencies.svg) • [İstek Yürütme Akışı](ddd-execution-flow.svg)
+> İlgili mimari diyagramlar: [Sistem Mimarisi](system-architecture.svg) • [DDD Modeli (Aggregates, Value Objects &amp; Events)](domain-aggregates-and-behaviors.svg)
 
 ### 1.1 Değer Nesnesi & EF Core `OwnsOne` (`Money`)
 - `BBAY.Domain/Money.cs`, `Volo.Abp.Domain.Values.ValueObject` sınıfından türer; 2 hane `MidpointRounding.AwayFromZero` yuvarlama, negatif tutar engeli (`BBAY:NegativeMoneyAmount`) ve para birimi uyuşmazlığı kontrolünü (`BBAY:CurrencyMismatch`) kendi içinde kapsüller.
