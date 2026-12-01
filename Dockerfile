@@ -1,17 +1,16 @@
+FROM node:20-slim AS node-tooling
+
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG OPENIDDICT_CERT_PASSPHRASE=57f95206-f2c6-48e3-99c6-5d39c1d03214
 
 WORKDIR /src
 
-# Install Node.js 20, Yarn, and ABP CLI for restoring MVC client libraries (wwwroot/libs)
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
-    && mkdir -p /etc/apt/keyrings \
-    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
-    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
-    && apt-get update && apt-get install -y --no-install-recommends nodejs \
-    && npm install -g yarn \
-    && rm -rf /var/lib/apt/lists/*
+# Copy Node.js 20, npm, and Yarn directly from official node-tooling image
+COPY --from=node-tooling /usr/local /usr/local
+COPY --from=node-tooling /opt /opt
+RUN node --version && npm --version && yarn --version
 
+# Install ABP CLI for restoring MVC client libraries (wwwroot/libs)
 ENV PATH="${PATH}:/root/.dotnet/tools"
 RUN dotnet tool install -g Volo.Abp.Studio.Cli --version 4.0.0 || dotnet tool install -g Volo.Abp.Cli
 
@@ -41,12 +40,14 @@ RUN if [ ! -f /src/POC2026/openiddict.pfx ]; then \
         dotnet dev-certs https -ep /src/POC2026/openiddict.pfx -p "${OPENIDDICT_CERT_PASSPHRASE}"; \
     fi
 
-RUN dotnet publish /src/POC2026/POC2026.csproj -c Release -o /app/publish
+RUN dotnet publish /src/POC2026/POC2026.csproj -c Release -o /app/publish \
+    && cp -f /src/POC2026/openiddict.pfx /app/publish/openiddict.pfx \
+    && chmod 644 /app/publish/openiddict.pfx
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /app/Logs \
     && chown -R $APP_UID:$APP_UID /app

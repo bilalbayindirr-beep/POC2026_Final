@@ -93,7 +93,8 @@ jobs:
       - name: Build and Start Containers (SQL Server + DbMigrator + Web)
         run: |
           cp .env.example .env
-          docker compose up -d --build
+          docker compose build db-migrator
+          docker compose up -d
 
       - name: Verify Web Health, Swagger & BBAY Endpoints
         run: |
