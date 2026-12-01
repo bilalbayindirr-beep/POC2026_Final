@@ -6,7 +6,54 @@
 
 ---
 
-## 1. Sistem Mimarisi
+## 1. Kurulum ve Çalıştırma
+
+### Docker Compose ile Ayağa Kaldırma (Önerilen)
+
+Makinenizde yalnızca **Git** ve **Docker Desktop** (veya *Docker Engine + Compose v2*) kurulu olması yeterlidir; `.NET SDK`, `Node.js` veya `SQL Server` kurulumu gerekmez.
+
+```bash
+# 1. Repoyu klonlayın ve proje dizinine geçin
+git clone https://github.com/bilalbayindirr-beep/POC2026_Final.git
+cd POC2026_Final
+
+# 2. Ortam değişkenleri dosyasını oluşturun (Windows CMD için: copy .env.example .env)
+cp .env.example .env
+
+# 3. Ortak uygulama imajını (poc2026-app:local) tek seferde derleyin
+docker compose build db-migrator
+
+# 4. SQL Server, veritabanı migration/seed ve Web uygulamasını sırasıyla başlatın
+docker compose up -d
+
+# 5. Konteynerlerin durumunu doğrulayın (poc2026-web -> healthy olmalı)
+docker compose ps
+```
+
+> **İlk Açılış Akışı (~20–30 sn):** `sql-server` sağlık kontrolünden (`healthy`) geçtikten sonra `db-migrator` otomatik olarak EF Core şemasını ve başlangıç verilerini yükleyip kapanır (`Exited (0)`), ardından `poc2026-web` yayına alınır.
+
+| Uç Nokta | Adres | Açıklama |
+|---|---|---|
+| **Birleşik Kasa (POS)** | `http://localhost:8080/BBAY` | Yakıt + market sepeti, kampanya önizleme, fiş kesme ve vardiya özeti |
+| **Kampanya Kuralları** | `http://localhost:8080/BBAY/Campaigns` | Çapraz kampanya kuralları yönetimi (`BBAY.Campaigns.*`) |
+| **Swagger API** | `http://localhost:8080/swagger` | Otomatik üretilen `/api/app/sale` ve `/api/app/campaign` uç noktaları |
+| **Health Check** | `http://localhost:8080/health-status` | Uygulama ve SQL Server veritabanı sağlık durumu |
+
+- **Varsayılan Test Yönetici Hesabı:** `admin` / `Password1`
+- **Logları İzleme:** `docker compose logs -f poc2026-web`
+- **Durdurma / Sıfırlama:** `docker compose down` *(veritabanı hacmini de silmek için: `docker compose down -v`)*
+
+### Yerel .NET 11 SDK ile Çalıştırma (Alternatif)
+
+```bash
+cd POC2026 && abp install-libs && cd ..
+dotnet run --project POC2026/POC2026.csproj -- --migrate-database
+dotnet run --project POC2026/POC2026.csproj
+```
+
+---
+
+## 2. Sistem Mimarisi
 
 Uygulama, **modüler monolit** mimaride çalışır: tek bir `POC2026` ASP.NET Core Host süreci içerisinde `BBAY` DDD modülünü (`modules/bbay/src/*`) barındırır; `ReplaceDbContext<IBBAYDbContext>` ile modül ve host tablolarını tek bir `POC2026DbContext` ve tek bir **SQL Server 2022** veritabanında birleştirir.
 
@@ -14,7 +61,7 @@ Uygulama, **modüler monolit** mimaride çalışır: tek bir `POC2026` ASP.NET C
 
 ---
 
-## 2. Domain-Driven Design (DDD) Modeli
+## 3. Domain-Driven Design (DDD) Modeli
 
 İş mantığı anemic servisler yerine **Rich Domain Model** ilkeleriyle `BBAY.Domain` içinde kapsüllenmiştir. Aşağıdaki diyagram tüm Aggregate sınırlarını, alt entity'leri, `ValueObject` gömme stratejisini, `DomainService` koordinasyonunu ve `ILocalEventBus` akışını gösterir:
 
@@ -30,7 +77,7 @@ Uygulama, **modüler monolit** mimaride çalışır: tek bir `POC2026` ASP.NET C
 
 ---
 
-## 3. Uçtan Uca Karma Satış İşlem Akışı
+## 4. Uçtan Uca Karma Satış İşlem Akışı
 
 Aşağıdaki akış; sepete yakıt ve market ürünü eklenmesinden kampanya önizlemesine, satışın kapatılmasına ve `ILocalEventBus` üzerinden vardiya mutabakatının güncellenmesine kadar hangi alt bağlamın (*Bounded Sub-Context*) hangi adımda çalıştığını gösterir:
 
@@ -38,7 +85,7 @@ Aşağıdaki akış; sepete yakıt ve market ürünü eklenmesinden kampanya ön
 
 ---
 
-## 4. Çözüm Yapısı
+## 5. Çözüm Yapısı
 
 ```text
 POC2026/
@@ -58,35 +105,6 @@ POC2026/
     │   ├── BBAY.HttpApi/ & Client/ # HTTP API katmanı ve istemci proxy'leri
     │   └── BBAY.Web/               # /BBAY ve /BBAY/Campaigns MVC arayüzleri
     └── test/                       # BBAY.Domain.Tests, BBAY.EntityFrameworkCore.Tests
-```
-
----
-
-## 5. Hızlı Başlangıç
-
-### Docker Compose (Önerilen)
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-```
-
-| Uç Nokta | Adres | Açıklama |
-|---|---|---|
-| **Birleşik Kasa (POS)** | `http://localhost:8080/BBAY` | Yakıt + market sepeti, kampanya önizleme, fiş kesme ve vardiya özeti |
-| **Kampanya Kuralları** | `http://localhost:8080/BBAY/Campaigns` | Çapraz kampanya kuralları yönetimi (`BBAY.Campaigns.*`) |
-| **Swagger API** | `http://localhost:8080/swagger` | Otomatik üretilen `/api/app/sale` ve `/api/app/campaign` uç noktaları |
-| **Health Check** | `http://localhost:8080/health-status` | Uygulama ve SQL Server veritabanı sağlık durumu |
-
-- **Varsayılan Test Yönetici Hesabı:** `admin` / `Password1`
-- Durdurmak için: `docker compose down`
-
-### Yerel .NET 11 SDK
-
-```bash
-cd POC2026 && abp install-libs && cd ..
-dotnet run --project POC2026/POC2026.csproj -- --migrate-database
-dotnet run --project POC2026/POC2026.csproj
 ```
 
 ---
