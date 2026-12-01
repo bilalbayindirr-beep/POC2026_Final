@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" width="1320" height="820" role="img" aria-label="BBAY Domain Modeli Aggregate Sınırları ve Davranışları">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea" />
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+  </defs>
+
+  <rect width="1320" height="820" fill="#ffffff" />
+
+  <!-- Title -->
+  <text x="36" y="42" fill="#0f172a" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="24" font-weight="700">
+    BBAY Domain Modeli: Aggregate Sınırları, Value Object'ler, Bağımlılıklar ve Davranışlar
+  </text>
+  <text x="36" y="68" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+    Aggregate kökleri yalnızca Guid ID ile referanslanır; Money değeri EF Core OwnsOne ile tablolara gömülür; vardiya mutabakatı SaleCompletedEvent ile ayrışır.
+  </text>
+
+  <!-- Aggregate 1 Boundary: Sale Aggregate -->
+  <rect x="36" y="110" width="765" height="530" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" stroke-dasharray="7,5" />
+  <text x="418" y="98" text-anchor="middle" fill="#c026d3" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Sale Aggregate (Birleşik Satış Sınırı)</text>
+
+  <!-- Sale Aggregate Root Card -->
+  <rect x="56" y="135" width="320" height="405" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8" />
+  <text x="70" y="158" fill="#db2777" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Sale</text>
+  <text x="108" y="158" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(FullAuditedAggregateRoot&lt;Guid&gt;)</text>
+  <line x1="56" y1="168" x2="376" y2="168" stroke="#cbd5e1" stroke-width="1.2" />
+
+  <text x="70" y="190" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">Guid</tspan>  Id</text>
+  <text x="70" y="210" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">string</tspan>  ReceiptNumber</text>
+  <text x="70" y="230" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">SaleStatus</tspan>  Status (Draft | Completed)</text>
+  <text x="70" y="250" fill="#0284c7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Guid?  AppliedCampaignRuleId</text>
+  <text x="70" y="270" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">string?</tspan>  AppliedCampaignName</text>
+  <text x="70" y="290" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan>  TotalFuelAmount</text>
+  <text x="70" y="310" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan>  TotalDryGrossAmount</text>
+  <text x="70" y="330" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan>  TotalDiscountAmount</text>
+  <text x="70" y="350" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan>  NetPayableAmount</text>
+  <text x="70" y="370" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">IReadOnlyCollection&lt;FuelSaleLine&gt;</text>
+  <text x="70" y="390" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">IReadOnlyCollection&lt;DrySaleLine&gt;</text>
+
+  <line x1="66" y1="404" x2="366" y2="404" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+  <text x="70" y="422" fill="#0f766e" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700">Davranışlar (Behaviors):</text>
+  <text x="70" y="442" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ AddFuelLine(pump, liters, unitPrice)</text>
+  <text x="70" y="461" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ AddDryLine(code, name, cat, qty, price)</text>
+  <text x="70" y="480" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">~ ApplyCampaignDiscounts(rule, %)</text>
+  <text x="70" y="499" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ RecalculateTotals()</text>
+  <text x="70" y="518" fill="#ea580c" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">+ Complete(at) -&gt; SaleCompletedEvent</text>
+
+  <!-- FuelSaleLine Entity Card -->
+  <rect x="445" y="135" width="335" height="145" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6" />
+  <text x="459" y="157" fill="#0f766e" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">FuelSaleLine</text>
+  <text x="556" y="157" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(Entity&lt;Guid&gt;)</text>
+  <line x1="445" y1="167" x2="780" y2="167" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="459" y="187" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">Guid</tspan> Id  •  <tspan font-weight="700" fill="#64748b">Guid</tspan> SaleId</text>
+  <text x="459" y="206" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">FuelType</tspan> FuelType  •  <tspan font-weight="700" fill="#64748b">int</tspan> PumpNumber</text>
+  <text x="459" y="225" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">decimal</tspan> Liters (18,3)</text>
+  <text x="459" y="244" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan> UnitPrice  •  <tspan font-weight="700" fill="#0284c7">Money</tspan> LineTotal</text>
+  <text x="459" y="266" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Invariant: PumpNumber &gt; 0, Liters &gt; 0 (InvalidFuelLiters)</text>
+
+  <!-- DrySaleLine Entity Card -->
+  <rect x="445" y="295" width="335" height="165" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6" />
+  <text x="459" y="317" fill="#0f766e" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">DrySaleLine</text>
+  <text x="552" y="317" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(Entity&lt;Guid&gt;)</text>
+  <line x1="445" y1="327" x2="780" y2="327" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="459" y="347" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">Guid</tspan> Id  •  <tspan font-weight="700" fill="#64748b">Guid</tspan> SaleId</text>
+  <text x="459" y="366" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">string</tspan> ProductCode  •  <tspan font-weight="700" fill="#64748b">DryCategory</tspan> Category</text>
+  <text x="459" y="385" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">int</tspan> Quantity  •  <tspan font-weight="700" fill="#0284c7">Money</tspan> UnitPrice</text>
+  <text x="459" y="404" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan> GrossAmount • DiscountAmount • NetAmount</text>
+  <line x1="455" y1="416" x2="770" y2="416" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3" />
+  <text x="459" y="434" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">~ ApplyDiscount(Money)  •  ~ ClearDiscount()</text>
+  <text x="459" y="451" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Invariant: Quantity &gt; 0 (InvalidDryQuantity)</text>
+
+  <!-- Money Value Object Card -->
+  <rect x="445" y="492" width="335" height="130" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" />
+  <text x="459" y="514" fill="#0284c7" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Money</text>
+  <text x="513" y="514" fill="#0369a1" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(ValueObject • EF Core OwnsOne)</text>
+  <line x1="445" y1="524" x2="780" y2="524" stroke="#bae6fd" stroke-width="1.2" />
+  <text x="459" y="544" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0369a1">decimal</tspan> Amount (18,2)  •  <tspan font-weight="700" fill="#0369a1">string</tspan> Currency ("TRY")</text>
+  <text x="459" y="564" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ Add() • + Subtract() • + Multiply() • + Copy()</text>
+  <text x="459" y="583" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ ApplyPercentage(%) • Zero()</text>
+  <text x="459" y="608" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Invariant: Amount &gt;= 0 • CurrencyMismatch Koruması</text>
+
+  <!-- Internal Composition Arrows inside Sale Aggregate -->
+  <line x1="376" y1="366" x2="439" y2="215" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-dark)" />
+  <line x1="376" y1="386" x2="439" y2="366" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-dark)" />
+  <path d="M 376 340 L 410 340 L 410 556 L 439 556" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-blue)" />
+
+  <!-- Aggregate 2 Boundary: CrossCampaignRule -->
+  <rect x="860" y="110" width="424" height="238" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" stroke-dasharray="7,5" />
+  <text x="1072" y="98" text-anchor="middle" fill="#c026d3" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">CrossCampaignRule Aggregate</text>
+
+  <rect x="880" y="132" width="384" height="200" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8" />
+  <text x="894" y="155" fill="#db2777" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">CrossCampaignRule</text>
+  <text x="1042" y="155" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(Aggregate Root)</text>
+  <line x1="880" y1="165" x2="1264" y2="165" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="894" y="185" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">Guid</tspan> Id  •  <tspan font-weight="700" fill="#64748b">string</tspan> Name</text>
+  <text x="894" y="204" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan> MinimumFuelAmount (OwnsOne)</text>
+  <text x="894" y="223" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">DryCategory</tspan> TargetDryCategory • <tspan font-weight="700" fill="#64748b">decimal</tspan> Discount%</text>
+  <text x="894" y="242" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">DateTime</tspan> ValidFrom / ValidUntil • <tspan font-weight="700" fill="#64748b">bool</tspan> IsActive</text>
+  <line x1="890" y1="256" x2="1254" y2="256" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+  <text x="894" y="276" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ EnsureUsableAt(now) <tspan fill="#b91c1c">(Expired / Inactive)</tspan></text>
+  <text x="894" y="295" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ IsUsableAt(now)  •  + SetActive(bool)</text>
+  <text x="894" y="316" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Invariant: 0 &lt; Discount% &lt;= 100, ValidUntil &gt; ValidFrom</text>
+
+  <!-- Loose ID reference arrow Sale.AppliedCampaignRuleId -> CrossCampaignRule.Id -->
+  <path d="M 376 246 L 420 246 L 420 118 L 845 118 L 845 182 L 874 182" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-blue)" />
+  <rect x="498" y="106" width="275" height="22" rx="4" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1" />
+  <text x="635" y="121" text-anchor="middle" fill="#0369a1" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">Yalnızca Guid ID Referansı (Direct Nav Yok)</text>
+
+  <!-- Domain Service Card: CampaignManager -->
+  <rect x="860" y="370" width="424" height="128" rx="8" fill="#faf5ff" stroke="#9333ea" stroke-width="2" />
+  <text x="1072" y="395" text-anchor="middle" fill="#7e22ce" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">CampaignManager (DomainService)</text>
+  <line x1="876" y1="406" x2="1268" y2="406" stroke="#d8b4fe" stroke-width="1.2" />
+  <text x="880" y="427" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ ApplyCampaign(sale, rule, evaluationTime)</text>
+  <text x="880" y="447" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ FindBestMatchingActiveRule(sale, rules, evaluationTime)</text>
+  <text x="880" y="472" fill="#6b21a8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">İki Aggregate arası çapraz kural değerlendirme koordinatörü</text>
+
+  <!-- CampaignManager arrows to CrossCampaignRule & Sale -->
+  <line x1="1072" y1="370" x2="1072" y2="338" stroke="#9333ea" stroke-width="1.8" marker-end="url(#arr-purple)" />
+  <path d="M 860 475 L 382 475" fill="none" stroke="#9333ea" stroke-width="2" marker-end="url(#arr-purple)" />
+  <rect x="430" y="461" width="230" height="20" rx="4" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1" />
+  <text x="545" y="475" text-anchor="middle" fill="#7e22ce" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">internal ApplyCampaignDiscounts()</text>
+
+  <!-- Aggregate 3 Boundary: DailyShiftSummary -->
+  <rect x="860" y="542" width="424" height="248" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" stroke-dasharray="7,5" />
+  <text x="1072" y="530" text-anchor="middle" fill="#c026d3" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">DailyShiftSummary Aggregate (Vardiya Özeti)</text>
+
+  <rect x="880" y="564" width="384" height="210" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8" />
+  <text x="894" y="587" fill="#db2777" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">DailyShiftSummary</text>
+  <text x="1038" y="587" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(Aggregate Root)</text>
+  <line x1="880" y1="597" x2="1264" y2="597" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="894" y="617" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">Guid</tspan> Id  •  <tspan font-weight="700" fill="#64748b">DateTime</tspan> ShiftDate (Unique Index)</text>
+  <text x="894" y="636" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#64748b">int</tspan> CompletedSaleCount • <tspan font-weight="700" fill="#64748b">decimal</tspan> TotalFuelLiters</text>
+  <text x="894" y="655" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan> TotalFuelGrossAmount (OwnsOne)</text>
+  <text x="894" y="674" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan> TotalDryGrossAmount (OwnsOne)</text>
+  <text x="894" y="693" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12"><tspan font-weight="700" fill="#0284c7">Money</tspan> TotalDiscountAmount • TotalNetAmount</text>
+  <line x1="890" y1="708" x2="1254" y2="708" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+  <text x="894" y="728" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12">+ RegisterSale(liters, fuelGross, dryGross, discount, net)</text>
+  <text x="894" y="750" fill="#ea580c" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">SaleCompletedShiftSummaryHandler tarafından güncellenir</text>
+
+  <!-- Decoupled Local Event Flow from Sale.Complete() -> DailyShiftSummary -->
+  <path d="M 216 540 L 216 700 L 874 700" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arr-orange)" />
+  <rect x="260" y="672" width="540" height="52" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8" />
+  <text x="530" y="694" text-anchor="middle" fill="#c2410c" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">
+    SaleCompletedEvent  --&gt;  SaleCompletedShiftSummaryHandler
+  </text>
+  <text x="530" y="713" text-anchor="middle" fill="#7c2d12" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">
+    ILocalEventHandler&lt;SaleCompletedEvent&gt; • Aynı UnitOfWork Transaction İçinde Ayrışık Güncelleme
+  </text>
+</svg>

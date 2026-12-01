@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-label="BBAY ABP DDD Katman Bağımlılık Diyagramı">
+  <defs>
+    <marker id="arr-dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+    <marker id="arr-di" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="620" fill="#ffffff" />
+
+  <!-- Top Branding Header -->
+  <rect x="48" y="34" width="150" height="36" rx="18" fill="#0f172a" />
+  <text x="123" y="57" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">BBAY • ABP 11</text>
+
+  <text x="1070" y="45" text-anchor="end" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">IMPLEMENTING</text>
+  <text x="1070" y="72" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">
+    <tspan fill="#db2777">DOMAIN </tspan>
+    <tspan fill="#0284c7">DRIVEN </tspan>
+    <tspan fill="#64748b">DESIGN</tspan>
+  </text>
+
+  <!-- Row 1: Domain.Shared, Domain, EntityFrameworkCore -->
+  <rect x="230" y="120" width="240" height="74" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2.5" />
+  <text x="350" y="152" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.Domain.Shared</text>
+  <text x="350" y="172" text-anchor="middle" fill="#166534" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Enums • ErrorCodes • tr/en</text>
+
+  <rect x="520" y="120" width="240" height="74" rx="10" fill="#dcfce7" stroke="#4ade80" stroke-width="2.5" />
+  <text x="640" y="152" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.Domain</text>
+  <text x="640" y="172" text-anchor="middle" fill="#166534" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Money • Sale • CampaignManager</text>
+
+  <rect x="815" y="120" width="255" height="74" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" />
+  <text x="942" y="152" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.EntityFrameworkCore</text>
+  <text x="942" y="172" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">IBBAYDbContext • OwnsOne Mapping</text>
+
+  <!-- Row 2: Application.Contracts, Application -->
+  <rect x="230" y="250" width="240" height="74" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5" />
+  <text x="350" y="282" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.Application.Contracts</text>
+  <text x="350" y="302" text-anchor="middle" fill="#0369a1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Permissions • DTOs • Service Interfaces</text>
+
+  <rect x="520" y="250" width="240" height="74" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5" />
+  <text x="640" y="282" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.Application</text>
+  <text x="640" y="302" text-anchor="middle" fill="#0369a1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">SaleAppService • CampaignAppService</text>
+
+  <!-- Row 3: HttpApi.Client, HttpApi -->
+  <rect x="48" y="385" width="220" height="74" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="2.5" />
+  <text x="158" y="417" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.HttpApi.Client</text>
+  <text x="158" y="437" text-anchor="middle" fill="#991b1b" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Client Proxies</text>
+
+  <rect x="330" y="385" width="240" height="74" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="2.5" />
+  <text x="450" y="417" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.HttpApi</text>
+  <text x="450" y="437" text-anchor="middle" fill="#991b1b" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Module REST Layer</text>
+
+  <!-- Row 4: Web & POC2026 Host -->
+  <rect x="330" y="505" width="240" height="74" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2.5" />
+  <text x="450" y="537" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">BBAY.Web</text>
+  <text x="450" y="557" text-anchor="middle" fill="#854d0e" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">/BBAY • /BBAY/Campaigns • Menu</text>
+
+  <rect x="655" y="505" width="320" height="74" rx="10" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5" />
+  <text x="815" y="535" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">POC2026 (Host &amp; Migrations)</text>
+  <text x="815" y="556" text-anchor="middle" fill="#713f12" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">POC2026Module • DbContext • Auto API • OpenIddict</text>
+
+  <!-- Dependency Arrows (Solid) -->
+  <line x1="520" y1="157" x2="476" y2="157" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="815" y1="157" x2="766" y2="157" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="350" y1="250" x2="350" y2="200" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="520" y1="287" x2="476" y2="287" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="640" y1="250" x2="640" y2="200" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="158" y1="385" x2="265" y2="330" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="415" y1="385" x2="365" y2="330" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="450" y1="505" x2="450" y2="465" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+  <line x1="655" y1="542" x2="576" y2="542" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-dep)" />
+
+  <!-- Dashed DI / Composition Arrows from Host & Web -->
+  <path d="M 655 522 L 605 522 L 605 330" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-di)" />
+  <path d="M 885 505 L 885 200" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-di)" />
+  <text x="895" y="360" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">ReplaceDbContext&lt;IBBAYDbContext&gt;</text>
+  <text x="615" y="425" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">Auto API + DI</text>
+</svg>

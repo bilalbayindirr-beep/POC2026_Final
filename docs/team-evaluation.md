@@ -1,36 +1,38 @@
-# Ekip Demo Senaryosu ve Geri Bildirim Döngüsü (Feedback Loop)
+# Fonksiyonel Kabul Senaryoları ve Mimari Değerlendirme Kılavuzu
 
-## 1. 5 Dakikalık Canlı Demo Zaman Çizelgesi
-
-| Süre | Adım | Gösterilecek Özellik |
-|---|---|---|
-| `00:00 - 01:00` | Modül yapısı & `docker compose up` | `modules/bbay` DDD katmanları, `/BBAY/Campaigns` sayfasındaki seeded aktif ve süresi dolmuş kurallar. |
-| `01:00 - 02:30` | Mutlu Yol Karma Satış | `/BBAY` üzerinden **1.200 ₺ Kurşunsuz 95 + 2x Filtre Kahve** eklenmesi, `CampaignManager` ile %50 (80 ₺) indirim, fiş kesme ve `ILocalEventHandler` ile vardiya özetinin anlık güncellenmesi. |
-| `02:30 - 03:30` | Domain Invariant & Exception Handling | **0 Litre** ile `BBAY:InvalidFuelLiters` hatası; süresi dolmuş kampanya seçerek `BBAY:CampaignExpired` Türkçe lokalize hatasının UI'da otomatik gösterimi. |
-| `03:30 - 04:30` | Auto API, Swagger & Testler | `/swagger` üzerinde `Sale` / `Campaign` uç noktaları ve `dotnet test POC2026.slnx` ile SQLite In-Memory testlerinin koşumu. |
-| `04:30 - 05:00` | CI/CD & Container Özeti | `.github/workflows/ci.yml` (`build-and-test` → `docker-package-and-smoke`) ve `Dockerfile` multi-stage akışı. |
+Bu doküman, **Akaryakıt & Market (Fuel & Dry) Birleşik Kasa ve Çapraz Kampanya Modülü** için teknik inceleme (*Architecture Review*) ve fonksiyonel kabul (*UAT*) adımlarını tanımlar.
 
 ---
 
-## 2. Ekip Değerlendirme Formu
+## 1. Fonksiyonel Kabul Akışı
 
-Demo sonrası ekip üyelerinin aşağıdaki başlıkları **1 (Zayıf) – 5 (Çok İyi)** arasında puanlaması ve notlarını eklemesi beklenir:
-
-| Değerlendirme Kriteri | Puan (1-5) | Güçlü Yönler / İyileştirme Önerileri |
+| Adım | Modül / Uç Nokta | Doğrulama Kriteri |
 |---|---|---|
-| **ABP DDD Katmanlaşması (`modules/bbay`)** — `ValueObject`, Aggregate kapsülleme, Domain Service anlaşılırlığı | | |
-| **Local Event Bus & Exception Handling** — İş kurallarının UI/API'dan ayrışması | | |
-| **Docker & Tek Komutla Kurulum** — Yerel geliştirme ortamı standardizasyonu | | |
-| **GitHub Actions CI/CD Şablonu** — Mevcut projelerimize uyarlanabilirliği | | |
-| **Genel Ekip Benimseme Potansiyeli** — Yeni projelerde referans şablon olarak kullanımı | | |
+| **1. Ortam & Kampanya Tanımları** | `docker compose up -d` → `/BBAY/Campaigns` | `db-migrator` sonrası 2 aktif ve 1 süresi geçmiş örnek kampanyanın (`BBAYCrossCampaignRules`) listelenmesi; `BBAY.Campaigns.Create` ve `Manage` yetkilerinin çalışması. |
+| **2. Eşik Üstü Karma Satış** | `/BBAY` | `30 L × 40 TRY` Kurşunsuz 95 (`1.200 TRY`) + `2 × 80 TRY` Filtre Kahve (`160 TRY`) sepetinde `CampaignManager` ile `%50` (`80 TRY`) çapraz indirim uygulanması ve fiş kesilmesi (`1.280 TRY`). |
+| **3. Vardiya Mutabakatı** | `/BBAY` (Üst KPI Kartları) | Fiş tamamlandığında `SaleCompletedEvent` → `SaleCompletedShiftSummaryHandler` üzerinden vardiya fiş adedi, litre, ciro ve indirim toplamlarının güncellenmesi. |
+| **4. İş Kuralı ve Validasyonlar** | `/BBAY` | `0` litre girişinde `BBAY:InvalidFuelLiters`, boş sepet kapatmada `BBAY:EmptySaleCannotBeCompleted`, tarihi geçmiş kampanya seçiminde `BBAY:CampaignExpired` lokalize hatalarının dönmesi. |
+| **5. API & Otomatik Doğrulama** | `/swagger` & `dotnet test POC2026.slnx` | `/api/app/sale` ve `/api/app/campaign` sözleşmelerinin Swagger'da yayınlanması ve birim/entegrasyon testlerinin hatasız geçmesi. |
 
 ---
 
-## 3. Açık Sorular ve Karar Kaydı (Action Items)
+## 2. Teknik Değerlendirme Matrisi
 
-1. Yeni servislerde **Modüler (`modules/*`)** yaklaşımı mı yoksa **Single-Layer (`app-nolayers`)** yaklaşımı mı standartlaştıracağız?
-2. `OpenIddict` prod sertifika yönetimini CI/CD'de hangi secret kasasından (Azure Key Vault / GitHub Secrets / Kubernetes Secret) besleyeceğiz?
-3. `DailyShiftSummary` veya muhasebe entegrasyonları için `ILocalEventHandler` yerine `IDistributedEventBus` + Outbox Pattern geçişine ne zaman ihtiyaç duyacağız?
+| Değerlendirme Alanı | Puan (1–5) | İnceleme Notları / İyileştirme Önerileri |
+|---|---|---|
+| **DDD Katmanlaşması (`modules/bbay`)** — `Money` `ValueObject`, Aggregate kapsülleme, Domain Service sınırları | | |
+| **İş Kuralı Ayrışması & Event Bus** — `BusinessException` lokalizasyonu ve `ILocalEventHandler` vardiya mutabakatı | | |
+| **Konteyner Standardizasyonu** — `Dockerfile` (`abp install-libs`, `openiddict.pfx`) ve `docker-compose.yml` | | |
+| **CI/CD Kalite Kapısı** — `.github/workflows/ci.yml` derleme, test ve container smoke testi | | |
+| **Üretim Yaygınlaştırma Hazırlığı** — Mevcut istasyon/POS servisleriyle entegrasyon uygunluğu | | |
+
+---
+
+## 3. Mimari Karar ve Aksiyon Kaydı
+
+1. Yeni modüllerde **Modüler DDD (`modules/*`)** paket yapısının mı yoksa **Single-Layer (`app-nolayers`)** yapısının mı standartlaştırılacağı.
+2. Prodüksiyon ortamında `OpenIddict` şifreleme/imzalama sertifikalarının hangi secret yönetim aracından (Azure Key Vault / Kubernetes Secret) besleneceği.
+3. Vardiya özeti ve ERP muhasebe aktarımlarında `ILocalEventHandler` yerine `IDistributedEventBus` + ABP Outbox Pattern geçiş zamanlaması.
 
 | Karar / Aksiyon Maddesi | Sorumlu | Hedef Tarih | Durum |
 |---|---|---|---|

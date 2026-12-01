@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700" role="img" aria-label="BBAY Sistem Mimarisi ve Alt Bağlam Topolojisi">
+  <defs>
+    <marker id="arrow-sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+    </marker>
+    <marker id="arrow-event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c" />
+    </marker>
+  </defs>
+
+  <rect width="1280" height="700" fill="#0f172a" />
+
+  <!-- Header -->
+  <text x="40" y="44" fill="#f8fafc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="24" font-weight="700">
+    Sistem Mimarisi, Alt Bağlamlar (Bounded Sub-Contexts) ve EventBus Topolojisi
+  </text>
+  <line x1="40" y1="58" x2="1240" y2="58" stroke="#334155" stroke-width="1.5" />
+  <text x="40" y="80" fill="#94a3b8" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="13">
+    POC2026 Host + BBAY Fuel &amp; Dry Modüler Monolit Yapısı • Alt Bağlamlar Arası Senkron ve Olay Güdümlü (Event-Driven) İletişim
+  </text>
+
+  <!-- Left Column: Apps / Auth / Clients (Purple) -->
+  <rect x="40" y="130" width="255" height="68" rx="34" fill="#6366f1" />
+  <text x="167" y="160" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Birleşik Kasa MVC UI</text>
+  <text x="167" y="180" text-anchor="middle" fill="#e0e7ff" font-family="Segoe UI, Arial, sans-serif" font-size="12">/BBAY • /BBAY/Campaigns</text>
+
+  <rect x="40" y="248" width="255" height="68" rx="34" fill="#6366f1" />
+  <text x="167" y="278" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">OpenIddict Auth Server</text>
+  <text x="167" y="298" text-anchor="middle" fill="#e0e7ff" font-family="Segoe UI, Arial, sans-serif" font-size="12">Token • Cookie • openiddict.pfx</text>
+
+  <rect x="40" y="366" width="255" height="68" rx="34" fill="#6366f1" />
+  <text x="167" y="396" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Dış POS / Pompa İstemcileri</text>
+  <text x="167" y="416" text-anchor="middle" fill="#e0e7ff" font-family="Segoe UI, Arial, sans-serif" font-size="12">REST JSON • Swagger (/swagger)</text>
+
+  <!-- UI <-> Auth vertical connection -->
+  <line x1="167" y1="198" x2="167" y2="242" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+
+  <!-- Middle Column: Gateways / Host Entry (Teal) -->
+  <rect x="355" y="165" width="255" height="72" rx="36" fill="#0d9488" />
+  <text x="482" y="196" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">POC2026 Web Host</text>
+  <text x="482" y="216" text-anchor="middle" fill="#ccfbf1" font-family="Segoe UI, Arial, sans-serif" font-size="12">Razor Pages • Bundling • Health</text>
+
+  <rect x="355" y="325" width="255" height="72" rx="36" fill="#0d9488" />
+  <text x="482" y="356" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">ABP Auto API Gateway</text>
+  <text x="482" y="376" text-anchor="middle" fill="#ccfbf1" font-family="Segoe UI, Arial, sans-serif" font-size="12">/api/app/sale • /api/app/campaign</text>
+
+  <!-- Sync arrows Left -> Middle -->
+  <line x1="295" y1="164" x2="349" y2="195" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+  <line x1="295" y1="180" x2="352" y2="345" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-sync)" />
+  <line x1="295" y1="282" x2="349" y2="215" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+  <line x1="295" y1="400" x2="349" y2="365" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-sync)" />
+
+  <!-- Right-Center Column: Bounded Sub-Contexts (Amber) -->
+  <rect x="670" y="112" width="275" height="72" rx="36" fill="#eab308" />
+  <text x="807" y="143" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Identity &amp; Permission Context</text>
+  <text x="807" y="163" text-anchor="middle" fill="#1e293b" font-family="Segoe UI, Arial, sans-serif" font-size="12">ABP Identity • BBAYPermissions</text>
+
+  <rect x="670" y="218" width="275" height="76" rx="38" fill="#eab308" />
+  <text x="807" y="250" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Mixed POS (Sale Sub-Context)</text>
+  <text x="807" y="270" text-anchor="middle" fill="#1e293b" font-family="Segoe UI, Arial, sans-serif" font-size="12">SaleAppService • Sale Aggregate</text>
+
+  <rect x="670" y="328" width="275" height="76" rx="38" fill="#eab308" />
+  <text x="807" y="360" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Cross-Promotion Sub-Context</text>
+  <text x="807" y="380" text-anchor="middle" fill="#1e293b" font-family="Segoe UI, Arial, sans-serif" font-size="12">CampaignManager • CrossCampaignRule</text>
+
+  <rect x="670" y="438" width="275" height="76" rx="38" fill="#eab308" />
+  <text x="807" y="470" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Shift Reconciliation Context</text>
+  <text x="807" y="490" text-anchor="middle" fill="#1e293b" font-family="Segoe UI, Arial, sans-serif" font-size="12">ShiftSummaryHandler • DailyShiftSummary</text>
+
+  <!-- Sync arrows Middle -> Sub-Contexts -->
+  <line x1="610" y1="190" x2="664" y2="152" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+  <line x1="610" y1="210" x2="664" y2="248" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-sync)" />
+  <line x1="610" y1="345" x2="664" y2="265" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-sync)" />
+  <line x1="610" y1="362" x2="664" y2="366" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-sync)" />
+  <line x1="610" y1="378" x2="664" y2="472" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-sync)" />
+
+  <!-- Internal Domain Service call between Sale & Cross-Promotion -->
+  <line x1="807" y1="294" x2="807" y2="322" stroke="#f8fafc" stroke-width="2" marker-end="url(#arrow-muted)" />
+
+  <!-- Database Circles (SQL Server 2022) -->
+  <circle cx="1015" cy="148" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <text x="1015" y="145" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">SQL Server</text>
+  <text x="1015" y="160" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="10">Abp* / OpenIddict</text>
+
+  <circle cx="1015" cy="256" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <text x="1015" y="253" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">SQL Server</text>
+  <text x="1015" y="268" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="10">BBAYSales</text>
+
+  <circle cx="1015" cy="366" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <text x="1015" y="363" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">SQL Server</text>
+  <text x="1015" y="378" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="10">BBAYRules</text>
+
+  <circle cx="1015" cy="476" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <text x="1015" y="473" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">SQL Server</text>
+  <text x="1015" y="488" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="10">BBAYShift</text>
+
+  <!-- Sub-Context -> DB arrows -->
+  <line x1="945" y1="148" x2="976" y2="148" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+  <line x1="945" y1="256" x2="976" y2="256" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+  <line x1="945" y1="366" x2="976" y2="366" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+  <line x1="945" y1="476" x2="976" y2="476" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-muted)" />
+
+  <!-- Far Right: EventBus Bar (Peach) -->
+  <rect x="1095" y="112" width="145" height="418" rx="10" fill="#ffedd5" stroke="#fb923c" stroke-width="2" />
+  <text x="1167" y="280" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">ABP EventBus</text>
+  <text x="1167" y="302" text-anchor="middle" fill="#9a3412" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">(ILocalEventBus)</text>
+  <line x1="1115" y1="318" x2="1220" y2="318" stroke="#fdba74" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="1167" y="338" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="11">Aynı UoW Transaction</text>
+  <text x="1167" y="356" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="11">SaleCompletedEvent</text>
+  <text x="1167" y="388" text-anchor="middle" fill="#c2410c" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">RabbitMQ / Outbox</text>
+  <text x="1167" y="404" text-anchor="middle" fill="#c2410c" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Geçişine Hazır</text>
+
+  <!-- EventBus dashed arrows -->
+  <path d="M 880 294 L 880 308 L 1062 308 L 1062 280 L 1089 280" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-event)" />
+  <text x="972" y="324" text-anchor="middle" fill="#fdba74" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Publish: SaleCompletedEvent</text>
+
+  <path d="M 1095 450 L 1062 450 L 1062 528 L 807 528 L 807 519" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-event)" />
+  <text x="955" y="546" text-anchor="middle" fill="#fdba74" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Subscribe: ILocalEventHandler&lt;SaleCompletedEvent&gt;</text>
+
+  <!-- Legend Box (Bottom Left) -->
+  <rect x="40" y="510" width="570" height="150" rx="8" fill="#cbd5e1" />
+  <text x="60" y="536" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Gösterim (Legend)</text>
+
+  <rect x="65" y="552" width="22" height="22" rx="5" fill="#eab308" />
+  <text x="98" y="568" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Bounded Sub-Context / Domain Servis</text>
+
+  <rect x="65" y="586" width="22" height="22" rx="5" fill="#0d9488" />
+  <text x="98" y="602" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Host / API Gateway (POC2026)</text>
+
+  <rect x="65" y="620" width="22" height="22" rx="5" fill="#6366f1" />
+  <text x="98" y="636" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">UI / OpenIddict Auth / İstemci</text>
+
+  <text x="375" y="560" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Senkron Çağrı (HTTP / DI)</text>
+  <line x1="375" y1="574" x2="545" y2="574" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow-sync)" />
+
+  <text x="375" y="608" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Olay Güdümlü (ILocalEventBus)</text>
+  <line x1="375" y1="622" x2="545" y2="622" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-event)" />
+</svg>
