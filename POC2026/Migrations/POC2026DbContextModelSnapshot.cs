@@ -17,7 +17,7 @@ partial class POC2026DbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201212856_Initial";
+    public override string LastMigrationId => "20261201215658_Added_BBAY_FuelDryModule";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,6 +28,272 @@ partial class POC2026DbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("BBAY.CrossCampaignRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<Guid?>("DeleterId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("DeleterId");
+
+                b.Property<DateTime?>("DeletionTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("DeletionTime");
+
+                b.Property<decimal>("DiscountPercentage")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsDeleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(false)
+                    .HasColumnName("IsDeleted");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<int>("TargetDryCategory")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("ValidFrom")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ValidUntil")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("IsActive", "ValidFrom", "ValidUntil");
+
+                b.ToTable("BBAYCrossCampaignRules");
+            });
+
+        modelBuilder.Entity("BBAY.DailyShiftSummary", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("CompletedSaleCount")
+                    .HasColumnType("int");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<Guid?>("DeleterId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("DeleterId");
+
+                b.Property<DateTime?>("DeletionTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("DeletionTime");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsDeleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(false)
+                    .HasColumnName("IsDeleted");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<DateTime>("ShiftDate")
+                    .HasColumnType("datetime2");
+
+                b.Property<decimal>("TotalFuelLiters")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ShiftDate")
+                    .IsUnique();
+
+                b.ToTable("BBAYDailyShiftSummaries");
+            });
+
+        modelBuilder.Entity("BBAY.DrySaleLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Category")
+                    .HasColumnType("int");
+
+                b.Property<string>("ProductCode")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("ProductName")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("SaleId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SaleId");
+
+                b.ToTable("BBAYDrySaleLines");
+            });
+
+        modelBuilder.Entity("BBAY.FuelSaleLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("FuelType")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("Liters")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<int>("PumpNumber")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("SaleId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SaleId");
+
+                b.ToTable("BBAYFuelSaleLines");
+            });
+
+        modelBuilder.Entity("BBAY.Sale", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("AppliedCampaignName")
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<Guid?>("AppliedCampaignRuleId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<Guid?>("DeleterId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("DeleterId");
+
+                b.Property<DateTime?>("DeletionTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("DeletionTime");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsDeleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(false)
+                    .HasColumnName("IsDeleted");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("ReceiptNumber")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ReceiptNumber")
+                    .IsUnique();
+
+                b.ToTable("BBAYSales");
+            });
 
         modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLog", b =>
             {
@@ -1914,6 +2180,438 @@ partial class POC2026DbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbpSettingDefinitions");
             });
 
+        modelBuilder.Entity("BBAY.CrossCampaignRule", b =>
+            {
+                b.OwnsOne("BBAY.Money", "MinimumFuelAmount", b1 =>
+                    {
+                        b1.Property<Guid>("CrossCampaignRuleId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("MinimumFuelAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("MinimumFuelCurrency");
+
+                        b1.HasKey("CrossCampaignRuleId");
+
+                        b1.ToTable("BBAYCrossCampaignRules");
+
+                        b1.WithOwner()
+                            .HasForeignKey("CrossCampaignRuleId");
+                    });
+
+                b.Navigation("MinimumFuelAmount")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BBAY.DailyShiftSummary", b =>
+            {
+                b.OwnsOne("BBAY.Money", "TotalDiscountAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DailyShiftSummaryId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalDiscountAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalDiscountCurrency");
+
+                        b1.HasKey("DailyShiftSummaryId");
+
+                        b1.ToTable("BBAYDailyShiftSummaries");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DailyShiftSummaryId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "TotalDryGrossAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DailyShiftSummaryId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalDryGrossAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalDryGrossCurrency");
+
+                        b1.HasKey("DailyShiftSummaryId");
+
+                        b1.ToTable("BBAYDailyShiftSummaries");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DailyShiftSummaryId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "TotalFuelGrossAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DailyShiftSummaryId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalFuelGrossAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalFuelGrossCurrency");
+
+                        b1.HasKey("DailyShiftSummaryId");
+
+                        b1.ToTable("BBAYDailyShiftSummaries");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DailyShiftSummaryId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "TotalNetAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DailyShiftSummaryId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalNetAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalNetCurrency");
+
+                        b1.HasKey("DailyShiftSummaryId");
+
+                        b1.ToTable("BBAYDailyShiftSummaries");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DailyShiftSummaryId");
+                    });
+
+                b.Navigation("TotalDiscountAmount")
+                    .IsRequired();
+
+                b.Navigation("TotalDryGrossAmount")
+                    .IsRequired();
+
+                b.Navigation("TotalFuelGrossAmount")
+                    .IsRequired();
+
+                b.Navigation("TotalNetAmount")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BBAY.DrySaleLine", b =>
+            {
+                b.HasOne("BBAY.Sale", null)
+                    .WithMany("DryLines")
+                    .HasForeignKey("SaleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.OwnsOne("BBAY.Money", "DiscountAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DrySaleLineId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("DiscountAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("DiscountCurrency");
+
+                        b1.HasKey("DrySaleLineId");
+
+                        b1.ToTable("BBAYDrySaleLines");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DrySaleLineId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "GrossAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DrySaleLineId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("GrossAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("GrossCurrency");
+
+                        b1.HasKey("DrySaleLineId");
+
+                        b1.ToTable("BBAYDrySaleLines");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DrySaleLineId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "NetAmount", b1 =>
+                    {
+                        b1.Property<Guid>("DrySaleLineId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("NetAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("NetCurrency");
+
+                        b1.HasKey("DrySaleLineId");
+
+                        b1.ToTable("BBAYDrySaleLines");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DrySaleLineId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "UnitPrice", b1 =>
+                    {
+                        b1.Property<Guid>("DrySaleLineId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("UnitPriceAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("UnitPriceCurrency");
+
+                        b1.HasKey("DrySaleLineId");
+
+                        b1.ToTable("BBAYDrySaleLines");
+
+                        b1.WithOwner()
+                            .HasForeignKey("DrySaleLineId");
+                    });
+
+                b.Navigation("DiscountAmount")
+                    .IsRequired();
+
+                b.Navigation("GrossAmount")
+                    .IsRequired();
+
+                b.Navigation("NetAmount")
+                    .IsRequired();
+
+                b.Navigation("UnitPrice")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BBAY.FuelSaleLine", b =>
+            {
+                b.HasOne("BBAY.Sale", null)
+                    .WithMany("FuelLines")
+                    .HasForeignKey("SaleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.OwnsOne("BBAY.Money", "LineTotal", b1 =>
+                    {
+                        b1.Property<Guid>("FuelSaleLineId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("LineTotalAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("LineTotalCurrency");
+
+                        b1.HasKey("FuelSaleLineId");
+
+                        b1.ToTable("BBAYFuelSaleLines");
+
+                        b1.WithOwner()
+                            .HasForeignKey("FuelSaleLineId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "UnitPrice", b1 =>
+                    {
+                        b1.Property<Guid>("FuelSaleLineId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("UnitPriceAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("UnitPriceCurrency");
+
+                        b1.HasKey("FuelSaleLineId");
+
+                        b1.ToTable("BBAYFuelSaleLines");
+
+                        b1.WithOwner()
+                            .HasForeignKey("FuelSaleLineId");
+                    });
+
+                b.Navigation("LineTotal")
+                    .IsRequired();
+
+                b.Navigation("UnitPrice")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BBAY.Sale", b =>
+            {
+                b.OwnsOne("BBAY.Money", "NetPayableAmount", b1 =>
+                    {
+                        b1.Property<Guid>("SaleId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("NetPayableAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("NetPayableCurrency");
+
+                        b1.HasKey("SaleId");
+
+                        b1.ToTable("BBAYSales");
+
+                        b1.WithOwner()
+                            .HasForeignKey("SaleId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "TotalDiscountAmount", b1 =>
+                    {
+                        b1.Property<Guid>("SaleId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalDiscountAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalDiscountCurrency");
+
+                        b1.HasKey("SaleId");
+
+                        b1.ToTable("BBAYSales");
+
+                        b1.WithOwner()
+                            .HasForeignKey("SaleId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "TotalDryGrossAmount", b1 =>
+                    {
+                        b1.Property<Guid>("SaleId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalDryGrossAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalDryGrossCurrency");
+
+                        b1.HasKey("SaleId");
+
+                        b1.ToTable("BBAYSales");
+
+                        b1.WithOwner()
+                            .HasForeignKey("SaleId");
+                    });
+
+                b.OwnsOne("BBAY.Money", "TotalFuelAmount", b1 =>
+                    {
+                        b1.Property<Guid>("SaleId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
+                            .HasColumnType("decimal(18,2)")
+                            .HasColumnName("TotalFuelAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(8)
+                            .HasColumnType("nvarchar(8)")
+                            .HasColumnName("TotalFuelCurrency");
+
+                        b1.HasKey("SaleId");
+
+                        b1.ToTable("BBAYSales");
+
+                        b1.WithOwner()
+                            .HasForeignKey("SaleId");
+                    });
+
+                b.Navigation("NetPayableAmount")
+                    .IsRequired();
+
+                b.Navigation("TotalDiscountAmount")
+                    .IsRequired();
+
+                b.Navigation("TotalDryGrossAmount")
+                    .IsRequired();
+
+                b.Navigation("TotalFuelAmount")
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLogAction", b =>
             {
                 b.HasOne("Volo.Abp.AuditLogging.AuditLog", null)
@@ -2112,6 +2810,13 @@ partial class POC2026DbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Volo.Abp.OpenIddict.Authorizations.OpenIddictAuthorization", null)
                     .WithMany()
                     .HasForeignKey("AuthorizationId");
+            });
+
+        modelBuilder.Entity("BBAY.Sale", b =>
+            {
+                b.Navigation("DryLines");
+
+                b.Navigation("FuelLines");
             });
 
         modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLog", b =>

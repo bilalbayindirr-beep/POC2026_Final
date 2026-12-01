@@ -1,0 +1,86 @@
+services:
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: poc2026-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd2026}"
+    ports:
+      - "${MSSQL_HOST_PORT:-14333}:1433"
+    volumes:
+      - poc2026_sqldata:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" -b -o /dev/null; else /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" -b -o /dev/null; fi"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - poc2026-net
+
+  db-migrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        OPENIDDICT_CERT_PASSPHRASE: "${OPENIDDICT_CERT_PASSPHRASE:-57f95206-f2c6-48e3-99c6-5d39c1d03214}"
+    image: poc2026-app:local
+    container_name: poc2026-db-migrator
+    command: ["--migrate-database"]
+    restart: "no"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=sql-server,1433;Database=POC2026;User Id=sa;Password=${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd2026};MultipleActiveResultSets=true;TrustServerCertificate=True;"
+      AuthServer__CertificatePassPhrase: "${OPENIDDICT_CERT_PASSPHRASE:-57f95206-f2c6-48e3-99c6-5d39c1d03214}"
+      StringEncryption__DefaultPassPhrase: "${STRING_ENCRYPTION_PASSPHRASE:-4kRwkpxOLAZtiRNh}"
+    depends_on:
+      sql-server:
+        condition: service_healthy
+    networks:
+      - poc2026-net
+
+  poc2026-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        OPENIDDICT_CERT_PASSPHRASE: "${OPENIDDICT_CERT_PASSPHRASE:-57f95206-f2c6-48e3-99c6-5d39c1d03214}"
+    image: poc2026-app:local
+    container_name: poc2026-web
+    restart: unless-stopped
+    ports:
+      - "${APP_HTTP_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__Default: "Server=sql-server,1433;Database=POC2026;User Id=sa;Password=${MSSQL_SA_PASSWORD:-YourStrong!Passw0rd2026};MultipleActiveResultSets=true;TrustServerCertificate=True;"
+      App__SelfUrl: "${APP_SELF_URL:-http://localhost:8080}"
+      App__HealthCheckUrl: "http://127.0.0.1:8080/health-status"
+      AuthServer__Authority: "${AUTHSERVER_AUTHORITY:-http://localhost:8080}"
+      AuthServer__RequireHttpsMetadata: "${AUTHSERVER_REQUIRE_HTTPS_METADATA:-false}"
+      AuthServer__CertificatePassPhrase: "${OPENIDDICT_CERT_PASSPHRASE:-57f95206-f2c6-48e3-99c6-5d39c1d03214}"
+      StringEncryption__DefaultPassPhrase: "${STRING_ENCRYPTION_PASSPHRASE:-4kRwkpxOLAZtiRNh}"
+    depends_on:
+      sql-server:
+        condition: service_healthy
+      db-migrator:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health-status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - poc2026-net
+
+volumes:
+  poc2026_sqldata:
+
+networks:
+  poc2026-net:
+    driver: bridge

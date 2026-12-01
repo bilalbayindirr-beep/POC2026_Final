@@ -1,0 +1,154 @@
+@page
+@using Microsoft.AspNetCore.Mvc.Localization
+@using BBAY
+@using BBAY.Localization
+@using BBAY.Web.Menus
+@using BBAY.Web.Pages.BBAY
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@using Volo.Abp.Users
+@model CampaignsModel
+@inject IHtmlLocalizer<BBAYResource> L
+@inject ICurrentUser CurrentUser
+@inject IPageLayout PageLayout
+@{
+    PageLayout.Content.Title = L["Menu:BBAY.Campaigns"].Value;
+    PageLayout.Content.MenuItemName = BBAYMenus.Campaigns;
+}
+
+@section scripts {
+    <abp-script src="/Pages/BBAY/Campaigns.cshtml.js" />
+}
+
+<div class="bbay-campaigns-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h3 class="mb-1">
+                <i class="fas fa-tags text-primary me-2"></i>@L["Campaigns:Title"]
+            </h3>
+            <p class="text-muted mb-0">@L["Campaigns:Subtitle"]</p>
+        </div>
+        <a href="~/BBAY" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-cash-register me-1"></i>@L["Menu:BBAY.Simulator"]
+        </a>
+    </div>
+
+    @if (!CurrentUser.IsAuthenticated)
+    {
+        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <i class="fas fa-lock me-1"></i>
+                Kampanya eklemek veya durum değiştirmek için <code>admin</code> / <code>Password1</code> ile giriş yapın.
+            </div>
+            <a href="~/Account/Login?ReturnUrl=/BBAY/Campaigns" class="btn btn-sm btn-warning">
+                <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
+            </a>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header fw-semibold">Tanımlı Çapraz Kampanya Kuralları</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Kampanya Adı</th>
+                                    <th class="text-end">Min. Yakıt</th>
+                                    <th>Hedef Kategori</th>
+                                    <th class="text-end">İndirim</th>
+                                    <th>Geçerlilik</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="campaignsTableBody">
+                                @foreach (var rule in Model.Campaigns)
+                                {
+                                    var badgeClass = rule.StatusKey switch
+                                    {
+                                        "Common:Active" => "bg-success",
+                                        "Common:Expired" => "bg-danger",
+                                        "Common:Inactive" => "bg-secondary",
+                                        _ => "bg-warning text-dark"
+                                    };
+                                    <tr>
+                                        <td class="fw-semibold">@rule.Name</td>
+                                        <td class="text-end">@rule.MinimumFuelAmount.ToString("N2") @rule.Currency</td>
+                                        <td>@L[$"DryCategory:{rule.TargetDryCategory}"]</td>
+                                        <td class="text-end">%@rule.DiscountPercentage.ToString("N0")</td>
+                                        <td class="small">@rule.ValidFrom.ToString("yyyy-MM-dd") - @rule.ValidUntil.ToString("yyyy-MM-dd")</td>
+                                        <td><span class="badge @badgeClass">@L[rule.StatusKey]</span></td>
+                                        <td>
+                                            @if (Model.CanManageCampaign)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm @(rule.IsActive ? "btn-outline-secondary" : "btn-outline-success") toggle-campaign-btn"
+                                                        data-id="@rule.Id">
+                                                    @(rule.IsActive ? "Pasif Yap" : "Aktif Yap")
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">Yetki yok</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header fw-semibold">
+                    <i class="fas fa-plus-circle me-1 text-primary"></i>Yeni Kampanya Kuralı Ekle
+                </div>
+                <div class="card-body">
+                    <form id="createCampaignForm">
+                        <div class="mb-2">
+                            <label class="form-label form-label-sm">Kampanya Adı</label>
+                            <input type="text" class="form-control form-control-sm" id="campName" required placeholder="Örn: 800 TL Yakıta Su %50" />
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label form-label-sm">Min. Yakıt (TRY)</label>
+                                <input type="number" step="0.01" class="form-control form-control-sm" id="campMinFuel" value="800" required />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label form-label-sm">İndirim (%)</label>
+                                <input type="number" step="0.01" class="form-control form-control-sm" id="campDiscount" value="50" required />
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label form-label-sm">Hedef Market Kategorisi</label>
+                            <select class="form-select form-select-sm" id="campCategory">
+                                <option value="1">Kahve</option>
+                                <option value="2">Su</option>
+                                <option value="3">Oto Bakım</option>
+                                <option value="4">Atıştırmalık</option>
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label form-label-sm">Başlangıç</label>
+                                <input type="date" class="form-control form-control-sm" id="campValidFrom" value="@Model.DefaultValidFrom.ToString("yyyy-MM-dd")" required />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label form-label-sm">Bitiş</label>
+                                <input type="date" class="form-control form-control-sm" id="campValidUntil" value="@Model.DefaultValidUntil.ToString("yyyy-MM-dd")" required />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100" @(Model.CanCreateCampaign ? "" : "disabled")>
+                            <i class="fas fa-save me-1"></i>Kampanyayı Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

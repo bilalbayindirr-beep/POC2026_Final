@@ -1,81 +1,105 @@
-# POC2026
+# POC2026 — ABP Framework 11 DDD (Fuel & Dry) + Docker + CI/CD Referans Projesi
 
-## About this solution
+Bu çözüm, **ABP Framework 11.0 (.NET 11.0)** ve **modüler DDD katmanlı mimari** (`modules/bbay`) kullanılarak geliştirilmiş, tek komutla container üzerinde ayağa kalkan ve GitHub Actions ile standart CI/CD akışına bağlanmış **Akaryakıt + Market (Fuel & Dry) Çapraz Kampanya ve Karma Satış** referans projesidir.
 
-This is a minimalist, non-layered startup solution with the ABP Framework. All the fundamental ABP modules are already installed. Check the [Application (Single Layer) Startup Template](https://abp.io/docs/latest/solution-templates/application-single-layer) documentation for more info.
+---
 
-### Pre-requirements
+## 1. Üç Yıllık Hedeflerle Bağlantı
 
-* [.NET11.0+ SDK](https://dotnet.microsoft.com/download/dotnet)
-* [Node v18 or 20](https://nodejs.org/en)
+| Hedef | Projede Karşılığı |
+|---|---|
+| **[Critical Few] ABP İçin Standart CI/CD Pipeline** | `.github/workflows/ci.yml` içinde `abp install-libs`, `openiddict.pfx`, `dotnet build/test`, Docker multi-stage build, `DbMigrator` (`--migrate-database`), smoke test ve GHCR release şablonu. |
+| **[Learning] Containerizasyon Standardizasyonu** | `Dockerfile`, `.dockerignore`, `.env.example` ve `docker-compose.yml` ile SQL Server 2022 + `db-migrator` + `poc2026-web` (`http://localhost:8080`) tek komutla ayağa kalkar. |
+| **[Learning] ABP DDD & Ekip Geri Bildirim Döngüsü** | `modules/bbay/src/*` içindeki gerçek Fuel + Dry çapraz kampanya domain'i, 5 dakikalık canlı demo akışı ve `docs/team-evaluation.md` geri bildirim şablonu. |
 
-### Configurations
+---
 
-The solution comes with a default configuration that works out of the box. However, you may consider to change the following configuration before running your solution:
+## 2. Çözüm ve DDD Klasör Yapısı
 
-* Check the `ConnectionStrings` in `appsettings.json` file under the `POC2026` project and change it if you need.
+Mevcut ABP şablon klasör yapısı korunmuştur:
 
-### Solution structure
-
-This is a single-layer application that consists of the following projects:
-
-* `POC2026`: ASP.NET Core MVC / Razor Pages application that contains all the application logic.
-* `POC2026.Tests`: Test project for the application.
-
-## Before running the application
-
-### Generating a Signing Certificate
-
-In the production environment, you need to use a production signing certificate. ABP Framework sets up signing and encryption certificates in your application and expects an `openiddict.pfx` file in your application.
-
-This certificate is already generated when you created the solution, so most of the time you don't need to generate it yourself. However, if you need to generate a certificate, you can use the following command:
-
-```bash
-dotnet dev-certs https -v -ep openiddict.pfx -p 57f95206-f2c6-48e3-99c6-5d39c1d03214
+```text
+POC2026/
+├── .github/workflows/ci.yml        # Standart ABP CI/CD pipeline
+├── docs/
+│   ├── architecture-and-cicd.md    # DDD kararları + ABP CI/CD & Container rehberi
+│   └── team-evaluation.md          # 5 dk demo rehberi + ekip değerlendirme formu
+├── Dockerfile                      # Web + DbMigrator için multi-stage imaj
+├── docker-compose.yml              # SQL Server 2022 + db-migrator + poc2026-web
+├── .env.example                    # Standart ortam değişkenleri şablonu
+├── POC2026.slnx                    # Host + BBAY modül + tüm test projeleri
+├── POC2026/                        # ABP Host (MVC, OpenIddict, EF Migrations, --migrate-database)
+├── POC2026.Tests/                  # Host uçtan uca entegrasyon testleri
+└── modules/bbay/                   # Fuel & Dry DDD Modülü
+    ├── src/
+    │   ├── BBAY.Domain.Shared/     # Enum'lar, sabitler, hata kodları, tr/en lokalizasyon
+    │   ├── BBAY.Domain/            # Money (VO), Sale, FuelSaleLine, DrySaleLine, CrossCampaignRule, CampaignManager, LocalEvent & Seed
+    │   ├── BBAY.Application.Contracts/ # Permissions & DTO'lar & AppService arayüzleri
+    │   ├── BBAY.Application/       # SaleAppService & CampaignAppService
+    │   ├── BBAY.EntityFrameworkCore/ # IBBAYDbContext & OwnsOne Fluent API
+    │   ├── BBAY.HttpApi/           # Modül HttpApi katmanı
+    │   ├── BBAY.HttpApi.Client/    # İstemci proxy katmanı
+    │   └── BBAY.Web/               # Razor Pages (/BBAY & /BBAY/Campaigns) + Menü
+    └── test/                       # BBAY.Domain.Tests, BBAY.Application.Tests, BBAY.EntityFrameworkCore.Tests
 ```
 
-> `57f95206-f2c6-48e3-99c6-5d39c1d03214` is the password of the certificate, you can change it to any password you want.
+---
 
-It is recommended to use **two** RSA certificates, distinct from the certificate(s) used for HTTPS: one for encryption, one for signing.
+## 3. Tek Komutla Kurulum ve Çalıştırma
 
-For more information, please refer to: [OpenIddict Certificate Configuration](https://documentation.openiddict.com/configuration/encryption-and-signing-credentials.html#registering-a-certificate-recommended-for-production-ready-scenarios)
-
-> Also, see the [Configuring OpenIddict](https://abp.io/docs/latest/Deployment/Configuring-OpenIddict#production-environment) documentation for more information.
-
-### Install Client-Side libraries
-
-Run the following command in your solution directory. This step is automatically done when you create a new solution, if you didn't especially disabled it. However, you should run it yourself if you have first cloned this solution from your source control, or added a new client-side package dependency to your solution.
+### Seçenek A: Docker Compose (Önerilen — Sıfır Yerel Bağımlılık)
 
 ```bash
-abp install-libs
+cp .env.example .env
+docker compose up --build -d
 ```
 
-> This command installs all NPM packages for MVC/Razor Pages and Blazor Server UIs and this command is already run by the ABP CLI, so most of the time you don't need to run this command manually.
+- **Web & Demo UI:** `http://localhost:8080`
+- **Karma Satış Simülatörü:** `http://localhost:8080/BBAY`
+- **Kampanya Kuralları:** `http://localhost:8080/BBAY/Campaigns`
+- **Swagger API:** `http://localhost:8080/swagger`
+- **Health Check:** `http://localhost:8080/health-status`
+- **Varsayılan Demo Girişi:** `admin` / `Password1`
 
-## Deploying the application
+Durdurmak için:
 
-Deploying an ABP application follows the same process as deploying any .NET or ASP.NET Core application. However, there are important considerations to keep in mind. For detailed guidance, refer to ABP's [deployment documentation](https://abp.io/docs/latest/Deployment/Index).
+```bash
+docker compose down
+```
 
-### How to deploy on Docker
+### Seçenek B: Yerel .NET 11 SDK ile Çalıştırma
 
-The application provides the related `Dockerfiles` and `docker-compose` file with scripts. You can build the docker images and run them using docker-compose. The necessary database, DbMigrator, and the application will be running on docker with health checks in an isolated docker network.
+1. İstemci kütüphaneleri eksikse (`POC2026/wwwroot/libs`):
+   ```bash
+   cd POC2026 && abp install-libs
+   ```
+2. Veritabanı migration ve seed (`POC2026/appsettings.json` bağlantı dizesine göre):
+   ```bash
+   dotnet run --project POC2026/POC2026.csproj -- --migrate-database
+   ```
+3. Uygulamayı başlatma ve testleri koşma:
+   ```bash
+   dotnet test POC2026.slnx -c Release
+   dotnet run --project POC2026/POC2026.csproj
+   ```
 
-#### Creating the Docker images
+---
 
-Navigate to [etc/build](./etc/build) folder and run the `build-images-locally.ps1` script. You can examine the script to set **image tag** for your images. It is `latest` by default.
+## 4. 5 Dakikalık Canlı Ekip Demo Akışı
 
-#### Running the Docker images using Docker-Compose
+1. **00:00 – 01:00 | Giriş & Seeded Kampanyalar:** `admin` / `Password1` ile giriş yapın ve `/BBAY/Campaigns` ekranında `BBAYCampaignDataSeedContributor` ile hazır gelen **2 Aktif + 1 Süresi Dolmuş** kampanyayı gösterin.
+2. **01:00 – 02:30 | Çapraz Kampanya Başarı Senaryosu:** `/BBAY` ekranında **"+ 1.200 ₺ Kurşunsuz 95 (30L x 40₺)"** ve **"+ 2x Filtre Kahve (80 ₺)"** butonlarına basın. `CampaignManager` otomatik olarak 1.000 TL eşiğini doğrulayıp Kahvede **%50 (80 TRY)** indirim uygular (`Net: 1.280 TRY`). **"Satışı Tamamla (Fiş Kes)"** butonuna tıklayın; üstteki **Günlük Vardiya Özeti** kartlarının `ILocalEventHandler<SaleCompletedEvent>` aracılığıyla anında güncellendiğini gösterin.
+3. **02:30 – 03:30 | Domain Koruma & Lokalize `BusinessException`:**
+   - **"Hata Testi: 0 Litre Ekle"** butonuna tıklayarak `"Negatif veya sıfır litre girilemez"` domain hatasını gösterin.
+   - Sepeti temizleyip kampanya seçiciden **`[SÜRESİ DOLMUŞ - Hata Testi]`** kuralını seçin ve **"Satışı Tamamla"** butonuna basarak `"Seçilen kampanyanın süresi ... tarihinde dolmuş"` hatasını canlı görün.
+4. **03:30 – 04:30 | Auto API & Swagger + Testler:** `/swagger` üzerinden `Sale` ve `Campaign` uç noktalarının manuel Controller yazılmadan otomatik oluştuğunu gösterin.
+5. **04:30 – 05:00 | CI/CD & Docker Özeti:** `.github/workflows/ci.yml` ve `Dockerfile` katmanlarını özetleyip `docs/team-evaluation.md` üzerinden ekipten geri bildirim toplayın.
 
-Navigate to [etc/docker](./etc/docker) folder and run the `run-docker.ps1` script. The script will generate developer certificates (if it doesn't exist already) with `dotnet dev-certs` command to use HTTPS. Then, the script runs the provided docker-compose file on detached mode.
+---
 
-> Not: Developer certificate is only valid for **localhost** domain. If you want to deploy to a real DNS in a production environment, use LetsEncrypt or similar tools.
+## 5. Sorun Giderme (Troubleshooting)
 
-#### Stopping the Docker containers
-
-Navigate to [etc/docker](./etc/docker) folder and run the `stop-docker.ps1` script. The script stops and removes the running containers.
-
-### Additional resources
-
-You can see the following resources to learn more about your solution and the ABP Framework:
-
-* [Application (Single Layer) Startup Template](https://abp.io/docs/latest/solution-templates/application-single-layer)
+- **OpenIddict HTTPS / Cookie hatası (HTTP container):** Container içinde HTTPS olmadan test ediyorsanız `AuthServer__RequireHttpsMetadata=false`, `App__SelfUrl=http://localhost:8080` ve `AuthServer__Authority=http://localhost:8080` değerlerinin birebir aynı origin'de olduğundan emin olun.
+- **`wwwroot/libs` boş / CSS-JS yüklenmiyor:** `POC2026` klasöründe `abp install-libs` komutunu çalıştırın (Docker build bunu otomatik yapar).
+- **`openiddict.pfx` bulunamadı:** `dotnet dev-certs https -ep POC2026/openiddict.pfx -p 57f95206-f2c6-48e3-99c6-5d39c1d03214` ile sertifika üretin.
+- **SQL Server bağlantı hatası:** `docker compose ps` ile `poc2026-sqlserver` durumunun `healthy` olduğunu ve `MSSQL_SA_PASSWORD` değerinin SQL Server karmaşıklık politikasını karşıladığını kontrol edin.

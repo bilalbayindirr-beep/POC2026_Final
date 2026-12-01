@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.git/
+**/.vs/
+**/.idea/
+**/.abpstudio/
+**/node_modules/
+**/wwwroot/libs/
+POC2026/Logs/
+TestResults/
+*.pfx
+*.user
+*.suo
+*.log
+.env

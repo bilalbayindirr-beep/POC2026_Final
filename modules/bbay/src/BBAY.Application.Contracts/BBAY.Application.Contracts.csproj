@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>BBAY</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Application.Contracts" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Authorization" Version="11.0.0" />
+    <ProjectReference Include="..\BBAY.Domain.Shared\BBAY.Domain.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

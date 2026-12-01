@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>BBAY</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Mapperly" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Ddd.Application" Version="11.0.0" />
+    <ProjectReference Include="..\BBAY.Application.Contracts\BBAY.Application.Contracts.csproj" />
+    <ProjectReference Include="..\BBAY.Domain\BBAY.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -12,6 +12,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\modules\bbay\src\BBAY.Domain.Shared\BBAY.Domain.Shared.csproj" />
+    <ProjectReference Include="..\modules\bbay\src\BBAY.Domain\BBAY.Domain.csproj" />
+    <ProjectReference Include="..\modules\bbay\src\BBAY.Application.Contracts\BBAY.Application.Contracts.csproj" />
+    <ProjectReference Include="..\modules\bbay\src\BBAY.Application\BBAY.Application.csproj" />
+    <ProjectReference Include="..\modules\bbay\src\BBAY.EntityFrameworkCore\BBAY.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\modules\bbay\src\BBAY.HttpApi\BBAY.HttpApi.csproj" />
+    <ProjectReference Include="..\modules\bbay\src\BBAY.Web\BBAY.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
     <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />

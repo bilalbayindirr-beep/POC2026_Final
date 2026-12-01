@@ -5,4 +5,23 @@
 
     <Project Path="POC2026/POC2026.csproj" />
     <Project Path="POC2026.Tests/POC2026.Tests.csproj" />
+
+    <Folder Name="/modules/bbay/src/">
+        <Project Path="modules/bbay/src/BBAY.Domain.Shared/BBAY.Domain.Shared.csproj" />
+        <Project Path="modules/bbay/src/BBAY.Domain/BBAY.Domain.csproj" />
+        <Project Path="modules/bbay/src/BBAY.Application.Contracts/BBAY.Application.Contracts.csproj" />
+        <Project Path="modules/bbay/src/BBAY.Application/BBAY.Application.csproj" />
+        <Project Path="modules/bbay/src/BBAY.EntityFrameworkCore/BBAY.EntityFrameworkCore.csproj" />
+        <Project Path="modules/bbay/src/BBAY.HttpApi/BBAY.HttpApi.csproj" />
+        <Project Path="modules/bbay/src/BBAY.HttpApi.Client/BBAY.HttpApi.Client.csproj" />
+        <Project Path="modules/bbay/src/BBAY.Installer/BBAY.Installer.csproj" />
+        <Project Path="modules/bbay/src/BBAY.Web/BBAY.Web.csproj" />
+    </Folder>
+
+    <Folder Name="/modules/bbay/test/">
+        <Project Path="modules/bbay/test/BBAY.TestBase/BBAY.TestBase.csproj" />
+        <Project Path="modules/bbay/test/BBAY.Domain.Tests/BBAY.Domain.Tests.csproj" />
+        <Project Path="modules/bbay/test/BBAY.Application.Tests/BBAY.Application.Tests.csproj" />
+        <Project Path="modules/bbay/test/BBAY.EntityFrameworkCore.Tests/BBAY.EntityFrameworkCore.Tests.csproj" />
+    </Folder>
 </Solution>

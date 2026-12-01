@@ -1,4 +1,11 @@
-﻿using Microsoft.AspNetCore.Cors;
+﻿using BBAY;
+using BBAY.EntityFrameworkCore;
+using BBAY.Web;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -115,7 +122,16 @@ namespace POC2026;
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpBackgroundJobsEntityFrameworkCoreModule),
     typeof(BlobStoringDatabaseEntityFrameworkCoreModule),
-    typeof(AbpEntityFrameworkCoreSqlServerModule)
+    typeof(AbpEntityFrameworkCoreSqlServerModule),
+
+    // BBAY Fuel & Dry module packages
+    typeof(BBAYDomainSharedModule),
+    typeof(BBAYDomainModule),
+    typeof(BBAYApplicationContractsModule),
+    typeof(BBAYApplicationModule),
+    typeof(BBAYEntityFrameworkCoreModule),
+    typeof(BBAYHttpApiModule),
+    typeof(BBAYWebModule)
 )]
 public class POC2026Module : AbpModule
 {
@@ -157,6 +173,14 @@ public class POC2026Module : AbpModule
             });
         }
 
+        if (configuration.GetValue<bool?>("AuthServer:RequireHttpsMetadata") == false)
+        {
+            PreConfigure<OpenIddictServerBuilder>(serverBuilder =>
+            {
+                serverBuilder.UseAspNetCore().DisableTransportSecurityRequirement();
+            });
+        }
+
         POC2026GlobalFeatureConfigurator.Configure();
         POC2026ModuleExtensionConfigurator.Configure();
         POC2026EfCoreEntityExtensionMappings.Configure();
@@ -178,6 +202,7 @@ public class POC2026Module : AbpModule
         }
 
         ConfigureStudio(hostingEnvironment);
+        ConfigureContainerCompatibility(context, configuration);
         ConfigureAuthentication(context);
         ConfigureMultiTenancy();
         ConfigureUrls(configuration);
@@ -193,6 +218,38 @@ public class POC2026Module : AbpModule
         Configure<RazorPagesOptions>(options =>
         {
         });
+    }
+
+    private void ConfigureContainerCompatibility(ServiceConfigurationContext context, IConfiguration configuration)
+    {
+        context.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
+        if (configuration.GetValue<bool?>("AuthServer:RequireHttpsMetadata") == false)
+        {
+            Configure<CookiePolicyOptions>(options =>
+            {
+                options.MinimumSameSitePolicy = SameSiteMode.Unspecified;
+                options.OnAppendCookie = cookieContext =>
+                {
+                    if (cookieContext.CookieOptions.SameSite == SameSiteMode.None)
+                    {
+                        cookieContext.CookieOptions.SameSite = SameSiteMode.Lax;
+                    }
+                };
+                options.OnDeleteCookie = cookieContext =>
+                {
+                    if (cookieContext.CookieOptions.SameSite == SameSiteMode.None)
+                    {
+                        cookieContext.CookieOptions.SameSite = SameSiteMode.Lax;
+                    }
+                };
+            });
+        }
     }
 
     private void ConfigureHealthChecks(ServiceConfigurationContext context)
@@ -321,6 +378,10 @@ public class POC2026Module : AbpModule
         Configure<AbpAspNetCoreMvcOptions>(options =>
         {
             options.ConventionalControllers.Create(typeof(POC2026Module).Assembly);
+            options.ConventionalControllers.Create(typeof(BBAYApplicationModule).Assembly, opts =>
+            {
+                opts.TypePredicate = type => type != typeof(BBAY.Samples.SampleAppService);
+            });
         });
     }
 
@@ -358,6 +419,7 @@ public class POC2026Module : AbpModule
              * Documentation: https://docs.abp.io/en/abp/latest/Entity-Framework-Core#add-default-repositories
              */
             options.AddDefaultRepositories(includeAllEntities: true);
+            options.ReplaceDbContext<IBBAYDbContext>();
         });
 
         Configure<AbpDbContextOptions>(options =>
@@ -380,6 +442,7 @@ public class POC2026Module : AbpModule
             app.UseDeveloperExceptionPage();
         }
 
+        app.UseForwardedHeaders();
         app.UseAbpRequestLocalization();
 
         if (!env.IsDevelopment())
@@ -392,6 +455,7 @@ public class POC2026Module : AbpModule
         app.MapAbpStaticAssets();
         app.UseAbpStudioLink();
         app.UseAbpSecurityHeaders();
+        app.UseCookiePolicy();
         app.UseAuthentication();
         app.UseAbpOpenIddictValidation();
 
