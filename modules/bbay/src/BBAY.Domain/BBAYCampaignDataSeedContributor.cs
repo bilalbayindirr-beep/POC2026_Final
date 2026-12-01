@@ -62,7 +62,7 @@ public class BBAYCampaignDataSeedContributor : IDataSeedContributor, ITransientD
                 isActive: true),
             new CrossCampaignRule(
                 _guidGenerator.Create(),
-                "Geçen Ayın Süresi Dolmuş Kahve Kampanyası (%50)",
+                "Kış Dönemi Kahve Kampanyası (%50)",
                 new Money(500m, BBAYConsts.DefaultCurrency),
                 DryCategory.Coffee,
                 50m,

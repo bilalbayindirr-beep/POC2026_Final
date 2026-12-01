@@ -46,8 +46,8 @@
         <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
                 <i class="fas fa-lock me-1"></i>
-                <strong>Demo Girişi Gerekli:</strong> Sepet önizlemesi açıktır; fiş kesmek (<code>POST /api/app/sale</code>) için giriş yapın.
-                Demo hesabı: <code>admin</code> / <code>Password1</code>
+                <strong>Kasa Oturumu Gerekli:</strong> Sepet ve kampanya önizlemesi açıktır; satış fişi kesmek (<code>POST /api/app/sale</code>) için yetkili kasa hesabıyla oturum açın.
+                Varsayılan test hesabı: <code>admin</code> / <code>Password1</code>
             </div>
             <a href="~/Account/Login?ReturnUrl=/BBAY" class="btn btn-sm btn-warning">
                 <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
@@ -100,7 +100,7 @@
         <div class="col-lg-5">
             <div class="card mb-3">
                 <div class="card-header fw-semibold">
-                    <i class="fas fa-bolt text-warning me-1"></i>5 Dakikalık Canlı Demo Hızlı Butonları
+                    <i class="fas fa-bolt text-warning me-1"></i>Hızlı Kasa Tuşları (Pompa &amp; Market Kalemleri)
                 </div>
                 <div class="card-body">
                     <div class="d-flex flex-wrap gap-2">
@@ -117,7 +117,7 @@
                             + 1x Cam Suyu 5L (150 ₺)
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-danger" id="btnPresetZeroLiters">
-                            Hata Testi: 0 Litre Ekle
+                            Validasyon Kontrolü: 0 Litre Girişi
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearCart">
                             Sepeti Temizle
@@ -236,8 +236,8 @@
                             @foreach (var rule in Model.Campaigns)
                             {
                                 var suffix = !rule.IsActive
-                                    ? " [PASİF - Hata Testi]"
-                                    : (rule.StatusKey == "Common:Expired" ? " [SÜRESİ DOLMUŞ - Hata Testi]" : $" [Min {rule.MinimumFuelAmount:N0} TRY -> %{rule.DiscountPercentage:N0}]");
+                                    ? " [Pasif]"
+                                    : (rule.StatusKey == "Common:Expired" ? " [Süresi Dolmuş]" : $" [Min {rule.MinimumFuelAmount:N0} TRY -> %{rule.DiscountPercentage:N0}]");
                                 <option value="@rule.Id">@rule.Name@suffix</option>
                             }
                         </select>
