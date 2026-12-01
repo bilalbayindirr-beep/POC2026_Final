@@ -1,0 +1,8 @@
+  FROM mcr.microsoft.com/dotnet/sdk:11.0
+  USER $APP_UID
+  EXPOSE 8080
+  EXPOSE 8081
+
+  COPY --chown=$APP_UID:$APP_UID bin/Release/net11.0/publish/ app/
+  WORKDIR /app
+  ENTRYPOINT ["dotnet", "POC2026.dll"]

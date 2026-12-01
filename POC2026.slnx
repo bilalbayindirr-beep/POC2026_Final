@@ -1,0 +1,8 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+
+    <Project Path="POC2026/POC2026.csproj" />
+    <Project Path="POC2026.Tests/POC2026.Tests.csproj" />
+</Solution>

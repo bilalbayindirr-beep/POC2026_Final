@@ -1,0 +1,9 @@
+{
+  "culture": "ru",
+  "texts": {
+    "AppName": "POC2026",
+    "Welcome_Title": "Добро пожаловать",
+    "Welcome_Text": "Это минималистичный однослойный стартовый шаблон приложения для ABP Framework.",
+    "Menu:Home": "Главная"
+  }
+}
