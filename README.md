@@ -30,7 +30,15 @@ Uygulama, **modüler monolit** mimaride çalışır: tek bir `POC2026` ASP.NET C
 
 ---
 
-## 3. Çözüm Yapısı
+## 3. Uçtan Uca Karma Satış İşlem Akışı
+
+Aşağıdaki akış; sepete yakıt ve market ürünü eklenmesinden kampanya önizlemesine, satışın kapatılmasına ve `ILocalEventBus` üzerinden vardiya mutabakatının güncellenmesine kadar hangi alt bağlamın (*Bounded Sub-Context*) hangi adımda çalıştığını gösterir:
+
+![Uçtan Uca Satış Akışı](docs/sale-lifecycle-flow.svg)
+
+---
+
+## 4. Çözüm Yapısı
 
 ```text
 POC2026/
@@ -54,7 +62,7 @@ POC2026/
 
 ---
 
-## 4. Hızlı Başlangıç
+## 5. Hızlı Başlangıç
 
 ### Docker Compose (Önerilen)
 
@@ -83,7 +91,7 @@ dotnet run --project POC2026/POC2026.csproj
 
 ---
 
-## 5. Testler, CI/CD ve İlgili Dokümanlar
+## 6. Testler, CI/CD ve İlgili Dokümanlar
 
 - **Tüm Testleri Çalıştırma:**
   ```bash
