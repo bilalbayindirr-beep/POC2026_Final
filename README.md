@@ -57,35 +57,27 @@ dotnet run --project POC2026/POC2026.csproj
 
 Uygulama, **modüler monolit** mimaride çalışır: tek bir `POC2026` ASP.NET Core Host süreci içerisinde `BBAY` DDD modülünü (`modules/bbay/src/*`) barındırır; `ReplaceDbContext<IBBAYDbContext>` ile modül ve host tablolarını tek bir `POC2026DbContext` ve tek bir **SQL Server 2022** veritabanında birleştirir.
 
-![Sistem Mimarisi](docs/system-architecture.svg)
+![Temel Sistem Mimarisi](docs/architecture.svg)
 
----
+### Temel Tasarım Notları
 
-## 3. Domain-Driven Design (DDD) Modeli
-
-İş mantığı anemic servisler yerine **Rich Domain Model** ilkeleriyle `BBAY.Domain` içinde kapsüllenmiştir. Aşağıdaki diyagram tüm Aggregate sınırlarını, alt entity'leri, `ValueObject` gömme stratejisini, `DomainService` koordinasyonunu ve `ILocalEventBus` akışını gösterir:
-
-![BBAY DDD Modeli](docs/domain-aggregates-and-behaviors.svg)
-
-### Temel Tasarım Kararları
-
-- **Value Object (`Money`):** 2 hane yuvarlama (`AwayFromZero`), negatif tutar engeli (`BBAY:NegativeMoneyAmount`) ve para birimi kontrolünü (`BBAY:CurrencyMismatch`) taşır; EF Core `OwnsOne` ile ekstra tablo açılmadan sahip tablolara gömülür.
-- **Aggregate Kapsülleme (`Sale`):** `_fuelLines` ve `_dryLines` koleksiyonlarını `IReadOnlyCollection` ile dış müdahaleye kapatır; satır ekleme, indirim uygulama ve fiş kapatma (`Complete`) yalnızca iş kurallarını koruyan domain metotları üzerinden yapılır.
-- **Gevşek Bağlılık (`Guid?` & `DomainService`):** `Sale`, `CrossCampaignRule` aggregate'ine yalnızca `AppliedCampaignRuleId` (`Guid?`) ile referans verir; çapraz indirim değerlendirmesini `CampaignManager` (`DomainService`) yürütür.
-- **Ayrışık Vardiya Mutabakatı (`ILocalEventHandler`):** `Sale.Complete()` çağrıldığında `SaleCompletedEvent` fırlatılır; `SaleCompletedShiftSummaryHandler` aynı veritabanı işlemi (*Unit of Work*) içinde `DailyShiftSummary` özetini günceller.
+- **Value Object (`Money`):** 2 hane yuvarlama (`AwayFromZero`), negatif tutar engeli (`BBAY:NegativeMoneyAmount`) ve para birimi kontrolünü (`BBAY:CurrencyMismatch`) taşır; EF Core `OwnsOne` ile sahip tablolara gömülür.
+- **Aggregate Kapsülleme (`Sale`):** `_fuelLines` ve `_dryLines` koleksiyonlarını `IReadOnlyCollection` ile korur; satır ekleme, indirim uygulama ve fiş kapatma (`Complete`) yalnızca domain metotları üzerinden yapılır.
+- **Gevşek Bağlılık (`Guid?` & `DomainService`):** `Sale`, `CrossCampaignRule` aggregate'ine yalnızca `AppliedCampaignRuleId` (`Guid?`) ile referans verir; çapraz indirim değerlendirmesini `CampaignManager` yürütür.
+- **Ayrışık Vardiya Mutabakatı (`ILocalEventHandler`):** `Sale.Complete()` çağrıldığında `SaleCompletedEvent` fırlatılır; `SaleCompletedShiftSummaryHandler` aynı *Unit of Work* içinde `DailyShiftSummary` özetini günceller.
 - **Aggregate-Only Repositories:** `BBAYEntityFrameworkCoreModule` (`includeAllEntities: false`) yalnızca Aggregate Root'lar (`Sale`, `CrossCampaignRule`, `DailyShiftSummary`) için repository sağlar.
 
 ---
 
-## 4. Uçtan Uca Karma Satış İşlem Akışı
+## 3. Uçtan Uca Satış Akışı
 
-Aşağıdaki akış; sepete yakıt ve market ürünü eklenmesinden kampanya önizlemesine, satışın kapatılmasına ve `ILocalEventBus` üzerinden vardiya mutabakatının güncellenmesine kadar hangi alt bağlamın (*Bounded Sub-Context*) hangi adımda çalıştığını gösterir:
+Aşağıdaki 5 adımlı animasyonlu akış; sepete yakıt ve market ürünü eklenmesinden çapraz kampanya indiriminin hesaplanmasına, satışın kapatılıp `ILocalEventBus` üzerinden vardiya mutabakatının güncellenmesine ve her şeyin tek atomik transaction ile SQL Server'a yazılmasına kadar tüm süreci adım adım gösterir:
 
-![Uçtan Uca Satış Akışı](docs/sale-lifecycle-flow.svg)
+![Uçtan Uca Satış Akışı](docs/sale-flow.svg)
 
 ---
 
-## 5. Çözüm Yapısı
+## 4. Çözüm Yapısı
 
 ```text
 POC2026/
@@ -109,7 +101,7 @@ POC2026/
 
 ---
 
-## 6. Testler, CI/CD ve İlgili Dokümanlar
+## 5. Testler, CI/CD ve İlgili Dokümanlar
 
 - **Tüm Testleri Çalıştırma:**
   ```bash
