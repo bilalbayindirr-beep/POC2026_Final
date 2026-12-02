@@ -1,293 +1,554 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 490" width="1040" height="490" text-rendering="geometricPrecision" role="img" aria-label="Uçtan Uca Karma Satış Animasyonlu İşlem Akışı">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520" text-rendering="geometricPrecision" role="img" aria-label="Uçtan Uca Karma Satış Animasyonlu İşlem Akışı">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#11131a" />
+      <stop offset="100%" stop-color="#0b0c10" />
+    </linearGradient>
+    <marker id="arr-idle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#52525b" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#00ceff" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4ade80" />
+    </marker>
+  </defs>
+
   <style>
-    .s1 { animation: st1 20s linear infinite; }
-    .s2 { animation: st2 20s linear infinite; }
-    .s3 { animation: st3 20s linear infinite; }
-    .s4 { animation: st4 20s linear infinite; }
-    .s5 { animation: st5 20s linear infinite; }
+    /* Master 25s Story Clock (5.0s = 20% per step) */
+    .s1 { opacity: 1; animation: st1 25s linear infinite; }
+    .s2 { opacity: 0; animation: st2 25s linear infinite; }
+    .s3 { opacity: 0; animation: st3 25s linear infinite; }
+    .s4 { opacity: 0; animation: st4 25s linear infinite; }
+    .s5 { opacity: 0; animation: st5 25s linear infinite; }
 
-    .glide1 { animation: gl1 20s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .glide2 { animation: gl2 20s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .glide3 { animation: gl3 20s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .pulse4 { animation: pl4 20s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .glide5 { animation: gl5 20s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    /* Continuous live indicator and streaming connector dashes */
+    .live-dot { animation: livePulse 1.8s ease-in-out infinite; }
+    .stream { animation: dashStream 0.65s linear infinite; }
 
-    .dot1 { animation: dt1 20s linear infinite; }
-    .dot2 { animation: dt2 20s linear infinite; }
-    .dot3 { animation: dt3 20s linear infinite; }
-    .dot5 { animation: dt5 20s linear infinite; }
+    /* Gliding top packet pills */
+    .glide1 { animation: gl1 25s linear infinite; }
+    .glide2 { animation: gl2 25s linear infinite; }
+    .glide3 { animation: gl3 25s linear infinite; }
+    .pulse4 { animation: pl4 25s linear infinite; }
+    .glide5 { animation: gl5 25s linear infinite; }
 
+    /* Clean traveling orbs (fade out cleanly on arrival - never stuck on border) */
+    .orb1 { animation: ob1 25s linear infinite; }
+    .orb2 { animation: ob2 25s linear infinite; }
+    .orb3 { animation: ob3 25s linear infinite; }
+    .orb5 { animation: ob5 25s linear infinite; }
+
+    /* Arrival ripple rings on target nodes */
+    .ring1 { animation: rg1 25s linear infinite; }
+    .ring2 { animation: rg2 25s linear infinite; }
+    .ring3 { animation: rg3 25s linear infinite; }
+    .ring4 { animation: rg4 25s linear infinite; }
+    .ring5 { animation: rg5 25s linear infinite; }
+    .chk5-in { animation: chk5 25s linear infinite; }
+
+    /* Step 1 Simulated Cashier Click and Sequential Receipt Build */
+    .cur1 { animation: cr1 25s linear infinite; }
+    .clk1 { animation: ck1 25s linear infinite; }
+    .btn1-press { animation: bp1 25s linear infinite; }
+    .line1-in { animation: ln1a 25s linear infinite; }
+    .line2-in { animation: ln1b 25s linear infinite; }
+    .tot1-pre { animation: tt1pre 25s linear infinite; }
+    .tot1-post { animation: tt1post 25s linear infinite; }
+
+    /* Step 3 Simulated Cashier Complete Click and Stamp */
+    .cur3 { animation: cr3 25s linear infinite; }
+    .clk3 { animation: ck3 25s linear infinite; }
+    .btn3-press { animation: bp3 25s linear infinite; }
+    .stamp3-pre { animation: sp3pre 25s linear infinite; }
+    .stamp3-post { animation: sp3post 25s linear infinite; }
+
+    /* Bottom 5-step timeline progress fills (162px line length) */
+    .tm1 { animation: timer1 25s linear infinite; }
+    .tm2 { animation: timer2 25s linear infinite; }
+    .tm3 { animation: timer3 25s linear infinite; }
+    .tm4 { animation: timer4 25s linear infinite; }
+    .tm5 { animation: timer5 25s linear infinite; }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes dashStream {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Stage visibility windows */
     @keyframes st1 {
-      0%, 19% { opacity: 1; }
-      20.2%, 99% { opacity: 0; }
+      0%, 19.3% { opacity: 1; }
+      19.9%, 99.4% { opacity: 0; }
       100% { opacity: 1; }
     }
     @keyframes st2 {
-      0%, 19.5% { opacity: 0; }
-      20.5%, 39% { opacity: 1; }
-      40.2%, 100% { opacity: 0; }
+      0%, 19.4% { opacity: 0; }
+      20%, 39.3% { opacity: 1; }
+      39.9%, 100% { opacity: 0; }
     }
     @keyframes st3 {
-      0%, 39.5% { opacity: 0; }
-      40.5%, 59% { opacity: 1; }
-      60.2%, 100% { opacity: 0; }
+      0%, 39.4% { opacity: 0; }
+      40%, 59.3% { opacity: 1; }
+      59.9%, 100% { opacity: 0; }
     }
     @keyframes st4 {
-      0%, 59.5% { opacity: 0; }
-      60.5%, 79% { opacity: 1; }
-      80.2%, 100% { opacity: 0; }
+      0%, 59.4% { opacity: 0; }
+      60%, 79.3% { opacity: 1; }
+      79.9%, 100% { opacity: 0; }
     }
     @keyframes st5 {
-      0%, 79.5% { opacity: 0; }
-      80.5%, 99% { opacity: 1; }
-      100% { opacity: 0; }
+      0%, 79.4% { opacity: 0; }
+      80%, 99.3% { opacity: 1; }
+      99.9%, 100% { opacity: 0; }
     }
 
+    /* Packet glides */
     @keyframes gl1 {
-      0%, 0.5% { transform: translateX(0px); }
-      7.5%, 20% { transform: translateX(92px); }
-      100% { transform: translateX(92px); }
+      0%, 3% { transform: translateX(0px); opacity: 0; }
+      3.8% { transform: translateX(0px); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+      9.2%, 20% { transform: translateX(88px); opacity: 1; }
+      100% { transform: translateX(88px); opacity: 0; }
     }
     @keyframes gl2 {
-      0%, 20.5% { transform: translateX(0px); }
-      27.5%, 40% { transform: translateX(96px); }
-      100% { transform: translateX(96px); }
+      0%, 20.6% { transform: translateX(0px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+      26.8%, 40% { transform: translateX(94px); }
+      100% { transform: translateX(94px); }
     }
     @keyframes gl3 {
-      0%, 40.5% { transform: translateX(0px); }
-      47.5%, 60% { transform: translateX(108px); }
-      100% { transform: translateX(108px); }
+      0%, 43% { transform: translateX(0px); opacity: 0; }
+      43.8% { transform: translateX(0px); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+      49.2%, 60% { transform: translateX(108px); opacity: 1; }
+      100% { transform: translateX(108px); opacity: 0; }
     }
     @keyframes pl4 {
-      0%, 60.5% { transform: translateY(6px); }
-      64%, 79% { transform: translateY(0px); }
+      0%, 60.4% { transform: translateY(7px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+      64.5%, 80% { transform: translateY(0px); }
       100% { transform: translateY(0px); }
     }
     @keyframes gl5 {
-      0%, 80.5% { transform: translateX(0px); }
-      87.5%, 100% { transform: translateX(100px); }
+      0%, 80.6% { transform: translateX(0px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+      86.8%, 100% { transform: translateX(98px); }
     }
 
-    @keyframes dt1 {
-      0% { transform: translateX(0px); opacity: 0; }
-      2% { opacity: 1; }
-      8%, 19% { transform: translateX(38px); opacity: 1; }
-      20%, 100% { opacity: 0; }
+    /* Connector packet orbs (disappear cleanly at destination, never stuck on border) */
+    @keyframes ob1 {
+      0%, 3.6% { transform: translateX(0px); opacity: 0; }
+      4.2% { opacity: 1; }
+      8% { transform: translateX(34px); opacity: 1; }
+      8.6%, 11.5% { transform: translateX(36px); opacity: 0; }
+      12.2% { transform: translateX(0px); opacity: 1; }
+      15.8% { transform: translateX(34px); opacity: 1; }
+      16.4%, 100% { transform: translateX(36px); opacity: 0; }
     }
-    @keyframes dt2 {
-      0%, 20% { transform: translateX(0px); opacity: 0; }
-      22% { opacity: 1; }
-      28%, 39% { transform: translateX(38px); opacity: 1; }
-      40%, 100% { opacity: 0; }
+    @keyframes ob2 {
+      0%, 20.6% { transform: translateX(0px); opacity: 0; }
+      21.2% { opacity: 1; }
+      25.2% { transform: translateX(34px); opacity: 1; }
+      25.8%, 29% { transform: translateX(36px); opacity: 0; }
+      29.6% { transform: translateX(0px); opacity: 1; }
+      33.6% { transform: translateX(34px); opacity: 1; }
+      34.2%, 100% { transform: translateX(36px); opacity: 0; }
     }
-    @keyframes dt3 {
-      0%, 40% { transform: translateX(0px); opacity: 0; }
-      42% { opacity: 1; }
-      48%, 59% { transform: translateX(38px); opacity: 1; }
-      60%, 100% { opacity: 0; }
+    @keyframes ob3 {
+      0%, 43.6% { transform: translateX(0px); opacity: 0; }
+      44.2% { opacity: 1; }
+      48% { transform: translateX(34px); opacity: 1; }
+      48.6%, 51.5% { transform: translateX(36px); opacity: 0; }
+      52.2% { transform: translateX(0px); opacity: 1; }
+      55.8% { transform: translateX(34px); opacity: 1; }
+      56.4%, 100% { transform: translateX(36px); opacity: 0; }
     }
-    @keyframes dt5 {
-      0%, 80% { transform: translateX(0px); opacity: 0; }
-      82% { opacity: 1; }
-      88%, 99% { transform: translateX(38px); opacity: 1; }
-      100% { opacity: 0; }
+    @keyframes ob5 {
+      0%, 80.6% { transform: translateX(0px); opacity: 0; }
+      81.2% { opacity: 1; }
+      85.2% { transform: translateX(34px); opacity: 1; }
+      85.8%, 89% { transform: translateX(36px); opacity: 0; }
+      89.6% { transform: translateX(0px); opacity: 1; }
+      93.6% { transform: translateX(34px); opacity: 1; }
+      94.2%, 100% { transform: translateX(36px); opacity: 0; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .s1 { animation: none; opacity: 1; }
-      .s2, .s3, .s4, .s5 { animation: none; opacity: 0; }
-      .glide1, .glide2, .glide3, .pulse4, .glide5, .dot1, .dot2, .dot3, .dot5 { animation: none; }
+    /* Arrival flash rings on receiving node */
+    @keyframes rg1 {
+      0%, 7.6% { opacity: 0; }
+      8.4% { opacity: 0.9; }
+      12.8%, 100% { opacity: 0; }
+    }
+    @keyframes rg2 {
+      0%, 24.8% { opacity: 0; }
+      25.6% { opacity: 0.9; }
+      30%, 100% { opacity: 0; }
+    }
+    @keyframes rg3 {
+      0%, 47.6% { opacity: 0; }
+      48.4% { opacity: 0.9; }
+      52.8%, 100% { opacity: 0; }
+    }
+    @keyframes rg4 {
+      0%, 60.6% { opacity: 0; }
+      61.8% { opacity: 0.9; }
+      66.5%, 100% { opacity: 0; }
+    }
+    @keyframes rg5 {
+      0%, 84.8% { opacity: 0; }
+      85.6% { opacity: 0.95; }
+      90.5%, 100% { opacity: 0; }
+    }
+    @keyframes chk5 {
+      0%, 85.2% { opacity: 0; }
+      86.4%, 100% { opacity: 1; }
+    }
+
+    /* Step 1 Simulated POS Click and Sequential Receipt Lines */
+    @keyframes cr1 {
+      0% { transform: translate(28px, 18px); opacity: 0; }
+      0.8% { opacity: 1; animation-timing-function: ease-out; }
+      2.2% { transform: translate(0px, 0px); opacity: 1; }
+      2.7% { transform: translate(-1px, 2px); opacity: 1; }
+      3.4%, 6.5% { transform: translate(0px, 0px); opacity: 1; }
+      8.2%, 100% { transform: translate(10px, 12px); opacity: 0; }
+    }
+    @keyframes ck1 {
+      0%, 2.4% { transform: scale(0.35); opacity: 0; }
+      2.7% { transform: scale(0.5); opacity: 0.95; animation-timing-function: ease-out; }
+      5.4%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+    @keyframes bp1 {
+      0%, 2.1% { transform: translateY(0px); }
+      2.6% { transform: translateY(2px); }
+      3.3%, 100% { transform: translateY(0px); }
+    }
+    @keyframes ln1a {
+      0%, 2.8% { opacity: 0; transform: translateY(5px); }
+      4.4%, 20% { opacity: 1; transform: translateY(0px); }
+      100% { opacity: 1; transform: translateY(0px); }
+    }
+    @keyframes ln1b {
+      0%, 4.2% { opacity: 0; transform: translateY(5px); }
+      5.8%, 20% { opacity: 1; transform: translateY(0px); }
+      100% { opacity: 1; transform: translateY(0px); }
+    }
+    @keyframes tt1pre {
+      0%, 5.2% { opacity: 1; }
+      5.8%, 100% { opacity: 0; }
+    }
+    @keyframes tt1post {
+      0%, 5.2% { opacity: 0; }
+      6.2%, 20% { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    /* Step 3 Simulated POS Complete Click */
+    @keyframes cr3 {
+      0%, 40% { transform: translate(28px, 18px); opacity: 0; }
+      40.8% { opacity: 1; animation-timing-function: ease-out; }
+      42.2% { transform: translate(0px, 0px); opacity: 1; }
+      42.7% { transform: translate(-1px, 2px); opacity: 1; }
+      43.4%, 46.5% { transform: translate(0px, 0px); opacity: 1; }
+      48.2%, 100% { transform: translate(10px, 12px); opacity: 0; }
+    }
+    @keyframes ck3 {
+      0%, 42.4% { transform: scale(0.35); opacity: 0; }
+      42.7% { transform: scale(0.5); opacity: 0.95; animation-timing-function: ease-out; }
+      45.4%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+    @keyframes bp3 {
+      0%, 42.1% { transform: translateY(0px); }
+      42.6% { transform: translateY(2px); }
+      43.3%, 100% { transform: translateY(0px); }
+    }
+    @keyframes sp3pre {
+      0%, 42.7% { opacity: 1; }
+      43.3%, 100% { opacity: 0; }
+    }
+    @keyframes sp3post {
+      0%, 42.7% { opacity: 0; }
+      43.6%, 60% { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    /* Stepper timer bars (162px line) */
+    @keyframes timer1 {
+      0% { stroke-dashoffset: 162; }
+      19.3%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes timer2 {
+      0%, 20% { stroke-dashoffset: 162; }
+      39.3%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes timer3 {
+      0%, 40% { stroke-dashoffset: 162; }
+      59.3%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes timer4 {
+      0%, 60% { stroke-dashoffset: 162; }
+      79.3%, 100% { stroke-dashoffset: 0; }
+    }
+    @keyframes timer5 {
+      0%, 80% { stroke-dashoffset: 162; }
+      99.3%, 100% { stroke-dashoffset: 0; }
     }
   </style>
 
   <!-- Outer Dark Canvas -->
-  <rect x="0" y="0" width="1040" height="490" rx="14" fill="#0d0d10" stroke="#27272a" stroke-width="1.5" />
+  <rect x="0" y="0" width="1040" height="520" rx="14" fill="url(#bg-grad)" stroke="#27272a" stroke-width="1.5" />
 
   <!-- Header -->
   <text x="34" y="34" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="16" font-weight="700">
-    Uçtan Uca Karma Satış Akışı (Adım Adım İşlem Simülasyonu)
+    Uçtan Uca Karma Satış Akışı (Canlı İşlem Simülasyonu)
   </text>
-  <text x="34" y="54" fill="#a1a1aa" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="11.5">
-    Sepete ürün eklenmesinden çapraz kampanya, EventBus vardiya mutabakatı ve atomik veritabanı kaydına kadar.
-  </text>
-
-  <!-- Scenario Tag Top-Right -->
-  <rect x="822" y="20" width="184" height="26" rx="6" fill="#18181b" stroke="#27272a" stroke-width="1.2" />
-  <circle cx="837" cy="33" r="3.5" fill="#ffa94d" />
-  <text x="920" y="33" text-anchor="middle" dominant-baseline="central" fill="#e4e4e7" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600">
-    30L Yakıt + 2x Kahve
+  <text x="34" y="53" fill="#94a3b8" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="11.5">
+    Kasiyer kasa ekranından çapraz kampanya motoruna, EventBus vardiya mutabakatına ve atomik SQL kaydına kadar.
   </text>
 
-  <!-- Base Inactive Connectors -->
-  <line x1="198" y1="174" x2="236" y2="174" stroke="rgba(161,161,170,0.35)" stroke-width="2" stroke-linecap="round" />
-  <line x1="400" y1="174" x2="438" y2="174" stroke="rgba(161,161,170,0.35)" stroke-width="2" stroke-linecap="round" />
-  <line x1="602" y1="174" x2="640" y2="174" stroke="rgba(161,161,170,0.35)" stroke-width="2" stroke-linecap="round" />
-  <line x1="804" y1="174" x2="842" y2="174" stroke="rgba(161,161,170,0.35)" stroke-width="2" stroke-linecap="round" />
+  <!-- Top-Right Auto-Simulation Indicator -->
+  <rect x="820" y="20" width="186" height="28" rx="14" fill="#141920" stroke="rgba(56,217,169,0.38)" stroke-width="1.2" />
+  <circle class="live-dot" cx="838" cy="34" r="4" fill="#38d9a9" />
+  <text x="920" y="34" text-anchor="middle" dominant-baseline="central" fill="#38d9a9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">
+    OTOMATİK DÖNGÜ • 5 ADIM
+  </text>
 
-  <!-- 5 STATIC BASE NODES -->
+  <!-- ==================== BASE 5 PIPELINE NODES & CONNECTORS ==================== -->
+  <!-- Base Directional Connectors -->
+  <line x1="198" y1="163" x2="233" y2="163" stroke="#3f3f46" stroke-width="2" stroke-linecap="round" marker-end="url(#arr-idle)" />
+  <line x1="400" y1="163" x2="435" y2="163" stroke="#3f3f46" stroke-width="2" stroke-linecap="round" marker-end="url(#arr-idle)" />
+  <line x1="602" y1="163" x2="637" y2="163" stroke="#3f3f46" stroke-width="2" stroke-linecap="round" marker-end="url(#arr-idle)" />
+  <line x1="804" y1="163" x2="839" y2="163" stroke="#3f3f46" stroke-width="2" stroke-linecap="round" marker-end="url(#arr-idle)" />
+
   <!-- Node 1: Kasiyer POS -->
   <g>
-    <rect x="34" y="136" width="164" height="76" rx="10" fill="#1f1f22" stroke="rgba(161,161,170,0.35)" stroke-width="1.2" />
-    <rect x="46" y="158" width="32" height="32" rx="8" fill="#ffa94d" />
-    <g transform="translate(62, 174)">
+    <rect x="34" y="124" width="164" height="78" rx="10" fill="#181a20" stroke="rgba(161,161,170,0.3)" stroke-width="1.2" />
+    <rect x="46" y="147" width="32" height="32" rx="8" fill="#ffa94d" />
+    <g transform="translate(62, 163)">
       <rect x="-7.5" y="-6" width="15" height="10" rx="1.6" fill="none" stroke="#18181b" stroke-width="1.7" />
       <path d="M -3.5 6.5 H 3.5 M 0 4 V 6.5" fill="none" stroke="#18181b" stroke-width="1.7" stroke-linecap="round" />
     </g>
-    <text x="88" y="165" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Kasiyer POS</text>
-    <text x="88" y="184" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="10">/BBAY Ekranı</text>
+    <text x="88" y="154" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Kasiyer POS</text>
+    <text x="88" y="173" dominant-baseline="central" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10">/BBAY Ekranı</text>
   </g>
 
   <!-- Node 2: Satış Sepeti -->
   <g>
-    <rect x="236" y="136" width="164" height="76" rx="10" fill="#1f1f22" stroke="rgba(161,161,170,0.35)" stroke-width="1.2" />
-    <rect x="248" y="158" width="32" height="32" rx="8" fill="#38d9a9" />
-    <g transform="translate(264, 174)">
+    <rect x="236" y="124" width="164" height="78" rx="10" fill="#181a20" stroke="rgba(161,161,170,0.3)" stroke-width="1.2" />
+    <rect x="248" y="147" width="32" height="32" rx="8" fill="#38d9a9" />
+    <g transform="translate(264, 163)">
       <path d="M -7 -5 H -4.5 L -2.5 3.5 H 5.5 L 7 -2 H -3.5" fill="none" stroke="#18181b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
       <circle cx="-1.5" cy="6.2" r="1.1" fill="#18181b" />
       <circle cx="4.5" cy="6.2" r="1.1" fill="#18181b" />
     </g>
-    <text x="290" y="165" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Satış Sepeti</text>
-    <text x="290" y="184" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="10">Sale Aggregate</text>
+    <text x="290" y="154" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Satış Sepeti</text>
+    <text x="290" y="173" dominant-baseline="central" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10">Sale Aggregate</text>
   </g>
 
   <!-- Node 3: Kampanya -->
   <g>
-    <rect x="438" y="136" width="164" height="76" rx="10" fill="#1f1f22" stroke="rgba(161,161,170,0.35)" stroke-width="1.2" />
-    <rect x="450" y="158" width="32" height="32" rx="8" fill="#c4b5fd" />
-    <g transform="translate(466, 174)">
+    <rect x="438" y="124" width="164" height="78" rx="10" fill="#181a20" stroke="rgba(161,161,170,0.3)" stroke-width="1.2" />
+    <rect x="450" y="147" width="32" height="32" rx="8" fill="#c4b5fd" />
+    <g transform="translate(466, 163)">
       <path d="M -6 -2 L 0 -7 L 6.5 -0.5 L 0.5 6 L -6 -2 Z" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linejoin="round" />
       <circle cx="-1.8" cy="-2.2" r="1.1" fill="#18181b" />
     </g>
-    <text x="492" y="165" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Kampanya</text>
-    <text x="492" y="184" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="9.8">CampaignManager</text>
+    <text x="492" y="154" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Kampanya</text>
+    <text x="492" y="173" dominant-baseline="central" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="9.8">CampaignManager</text>
   </g>
 
   <!-- Node 4: Event & Vardiya -->
   <g>
-    <rect x="640" y="136" width="164" height="76" rx="10" fill="#1f1f22" stroke="rgba(161,161,170,0.35)" stroke-width="1.2" />
-    <rect x="652" y="158" width="32" height="32" rx="8" fill="#93c5fd" />
-    <g transform="translate(668, 174)">
+    <rect x="640" y="124" width="164" height="78" rx="10" fill="#181a20" stroke="rgba(161,161,170,0.3)" stroke-width="1.2" />
+    <rect x="652" y="147" width="32" height="32" rx="8" fill="#93c5fd" />
+    <g transform="translate(668, 163)">
       <path d="M 1 -7.5 L -5 1 H 0.5 L -1 7.5 L 5 -1 H -0.5 Z" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linejoin="round" />
     </g>
-    <text x="694" y="165" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Event &amp; Vardiya</text>
-    <text x="694" y="184" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="10">ILocalEventBus</text>
+    <text x="694" y="154" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Event &amp; Vardiya</text>
+    <text x="694" y="173" dominant-baseline="central" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10">ILocalEventBus</text>
   </g>
 
   <!-- Node 5: SQL Server -->
   <g>
-    <rect x="842" y="136" width="164" height="76" rx="10" fill="#1f1f22" stroke="rgba(161,161,170,0.35)" stroke-width="1.2" />
-    <rect x="854" y="158" width="32" height="32" rx="8" fill="#4ade80" />
-    <g transform="translate(870, 174)">
+    <rect x="842" y="124" width="164" height="78" rx="10" fill="#181a20" stroke="rgba(161,161,170,0.3)" stroke-width="1.2" />
+    <rect x="854" y="147" width="32" height="32" rx="8" fill="#4ade80" />
+    <g transform="translate(870, 163)">
       <ellipse cx="0" cy="-4.8" rx="6" ry="2.4" fill="none" stroke="#18181b" stroke-width="1.6" />
       <path d="M -6 -4.8 V 4.8 C -6 6.2 -3.3 7.2 0 7.2 C 3.3 7.2 6 6.2 6 4.8 V -4.8" fill="none" stroke="#18181b" stroke-width="1.6" />
       <path d="M -6 0 C -6 1.4 -3.3 2.4 0 2.4 C 3.3 2.4 6 1.4 6 0" fill="none" stroke="#18181b" stroke-width="1.4" />
     </g>
-    <text x="896" y="165" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">SQL Server</text>
-    <text x="896" y="184" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="9.8">Tek Transaction</text>
+    <text x="896" y="154" dominant-baseline="central" fill="#f4f4f5" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">SQL Server</text>
+    <text x="896" y="173" dominant-baseline="central" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="9.8">Tek Transaction</text>
   </g>
 
-  <!-- LIVE STATE TABLE BOX (Analogous to AlgoMaster NAT INSIDE/OUTSIDE Box) -->
-  <rect x="190" y="238" width="660" height="110" rx="10" fill="#141418" stroke="rgba(161,161,170,0.28)" stroke-width="1.2" />
-  <text x="350" y="263" text-anchor="middle" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.6">
-    SEPET &amp; FİŞ DURUMU
+  <!-- ==================== DUAL LIVE MONITOR PANELS (STATIC CHROME) ==================== -->
+  <!-- Left Panel: POS Kasa Sepeti -->
+  <rect x="34" y="222" width="474" height="154" rx="10" fill="#12141b" stroke="#27272a" stroke-width="1.2" />
+  <circle cx="50" cy="242" r="3.5" fill="#ef4444" opacity="0.8" />
+  <circle cx="61" cy="242" r="3.5" fill="#eab308" opacity="0.8" />
+  <circle cx="72" cy="242" r="3.5" fill="#22c55e" opacity="0.8" />
+  <text x="86" y="242" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">
+    KASA EKRANI (/BBAY SEPETİ)
   </text>
-  <text x="690" y="263" text-anchor="middle" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.6">
-    KAMPANYA / VARDİYA ÖZETİ
-  </text>
-  <line x1="216" y1="274" x2="824" y2="274" stroke="rgba(161,161,170,0.14)" stroke-width="1" />
+  <line x1="48" y1="259" x2="494" y2="259" stroke="rgba(161,161,170,0.14)" stroke-width="1" />
 
-  <!-- BOTTOM PLAYER BAR CHROME -->
-  <rect x="34" y="406" width="972" height="66" rx="10" fill="#141418" stroke="#27272a" stroke-width="1.2" />
-  <!-- Play / Prev / Next / Reset Decorative Buttons -->
-  <rect x="48" y="438" width="24" height="22" rx="5" fill="#1f1f22" stroke="#27272a" stroke-width="1" />
-  <path d="M 57 444 L 64 449 L 57 454 Z" fill="#a1a1aa" />
-  <rect x="76" y="438" width="24" height="22" rx="5" fill="#1f1f22" stroke="#27272a" stroke-width="1" />
-  <path d="M 90 444 L 84 449 L 90 454" fill="none" stroke="#71717a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-  <rect x="104" y="438" width="24" height="22" rx="5" fill="#1f1f22" stroke="#27272a" stroke-width="1" />
-  <path d="M 114 444 L 120 449 L 114 454" fill="none" stroke="#a1a1aa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-  <rect x="132" y="438" width="24" height="22" rx="5" fill="#1f1f22" stroke="#27272a" stroke-width="1" />
-  <path d="M 147 446 A 4.5 4.5 0 1 0 148 451" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round" />
-  <!-- Progress Bar Track -->
-  <rect x="172" y="447" width="700" height="4" rx="2" fill="#27272a" />
-  <!-- Speed Pill -->
-  <rect x="946" y="439" width="44" height="20" rx="5" fill="#1f1f22" stroke="#27272a" stroke-width="1" />
-  <text x="968" y="449" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600">
-    1x
+  <!-- Right Panel: Domain & Vardiya Durumu -->
+  <rect x="532" y="222" width="474" height="154" rx="10" fill="#12141b" stroke="#27272a" stroke-width="1.2" />
+  <circle cx="550" cy="242" r="4" fill="#38bdf8" />
+  <text x="562" y="242" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">
+    SİSTEM &amp; VARDİYA MUTABAKATI
   </text>
+  <line x1="546" y1="259" x2="992" y2="259" stroke="rgba(161,161,170,0.14)" stroke-width="1" />
 
-  <!-- ==================== STAGE 1: SEPETE ÜRÜN EKLEME (0% - 20%) ==================== -->
+  <!-- ==================== BOTTOM 5-STEP TIMELINE STEPPER (BASE) ==================== -->
+  <!-- Step 01 Base -->
+  <rect x="34" y="428" width="186" height="68" rx="9" fill="#13151c" stroke="#27272a" stroke-width="1.2" />
+  <text x="48" y="447" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">ADIM 01</text>
+  <text x="48" y="467" fill="#94a3b8" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Sepete Ürün Ekle</text>
+  <line x1="46" y1="484" x2="208" y2="484" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Step 02 Base -->
+  <rect x="230" y="428" width="186" height="68" rx="9" fill="#13151c" stroke="#27272a" stroke-width="1.2" />
+  <text x="244" y="447" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">ADIM 02</text>
+  <text x="244" y="467" fill="#94a3b8" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Kampanya (%50)</text>
+  <line x1="242" y1="484" x2="404" y2="484" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Step 03 Base -->
+  <rect x="426" y="428" width="186" height="68" rx="9" fill="#13151c" stroke="#27272a" stroke-width="1.2" />
+  <text x="440" y="447" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">ADIM 03</text>
+  <text x="440" y="467" fill="#94a3b8" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Satışı Tamamla</text>
+  <line x1="438" y1="484" x2="600" y2="484" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Step 04 Base -->
+  <rect x="622" y="428" width="186" height="68" rx="9" fill="#13151c" stroke="#27272a" stroke-width="1.2" />
+  <text x="636" y="447" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">ADIM 04</text>
+  <text x="636" y="467" fill="#94a3b8" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Vardiya Özeti</text>
+  <line x1="634" y1="484" x2="796" y2="484" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Step 05 Base -->
+  <rect x="818" y="428" width="188" height="68" rx="9" fill="#13151c" stroke="#27272a" stroke-width="1.2" />
+  <text x="832" y="447" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">ADIM 05</text>
+  <text x="832" y="467" fill="#94a3b8" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Atomik DB Kayıt</text>
+  <line x1="830" y1="484" x2="992" y2="484" stroke="#27272a" stroke-width="3" stroke-linecap="round" />
+
+
+  <!-- ================================================================================== -->
+  <!-- ==================== STAGE 1: SEPETE ÜRÜN EKLEME (0% - 20%) ====================== -->
+  <!-- ================================================================================== -->
   <g class="s1">
-    <!-- Active Node Halos & Borders (Node 1 & Node 2) -->
-    <rect x="31" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="34" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
-    <rect x="233" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="236" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <!-- Active Nodes 1 & 2 -->
+    <rect x="31" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="34" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect x="233" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="236" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect class="ring1" x="229" y="117" width="178" height="92" rx="14" fill="none" stroke="#00ceff" stroke-width="2.5" />
 
-    <!-- Active Connector + Traveling Dot -->
-    <line x1="198" y1="174" x2="236" y2="174" stroke="#00ceff" stroke-width="2.5" stroke-linecap="round" />
-    <g transform="translate(198, 174)">
-      <circle class="dot1" cx="0" cy="0" r="4" fill="#00ceff" />
+    <!-- Streaming Connector 1->2 + Clean Orb -->
+    <line class="stream" x1="198" y1="163" x2="233" y2="163" stroke="#00ceff" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arr-cyan)" />
+    <g transform="translate(198, 163)">
+      <circle class="orb1" cx="0" cy="0" r="4.5" fill="#00ceff" />
     </g>
 
-    <!-- Floating Gliding Packet Pill -->
-    <g transform="translate(34, 80)">
+    <!-- Gliding Packet Pill -->
+    <g transform="translate(34, 72)">
       <g class="glide1">
-        <rect x="0" y="0" width="340" height="34" rx="8" fill="#18181b" stroke="rgba(0,206,255,0.5)" stroke-width="1.2" />
+        <rect x="0" y="0" width="338" height="34" rx="8" fill="#181a22" stroke="rgba(0,206,255,0.55)" stroke-width="1.2" />
         <rect x="6" y="5" width="66" height="24" rx="5" fill="#eab308" />
         <text x="39" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">+ SEPET</text>
-        <rect x="78" y="5" width="124" height="24" rx="5" fill="#ffa94d" />
-        <text x="140" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">30L Yakıt (1200₺)</text>
-        <text x="211" y="17" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12" font-weight="700">+</text>
-        <rect x="220" y="5" width="114" height="24" rx="5" fill="#93c5fd" />
-        <text x="277" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">2x Kahve (160₺)</text>
+        <rect x="78" y="5" width="122" height="24" rx="5" fill="#ffa94d" />
+        <text x="139" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">30L Yakıt (1200₺)</text>
+        <text x="209" y="17" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12" font-weight="700">+</text>
+        <rect x="218" y="5" width="114" height="24" rx="5" fill="#93c5fd" />
+        <text x="275" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">2x Kahve (160₺)</text>
       </g>
     </g>
 
-    <!-- Live State Box Row -->
-    <rect x="216" y="290" width="268" height="34" rx="7" fill="#ffa94d" />
-    <text x="350" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      30L Kurşunsuz 95 + 2x Kahve
-    </text>
-    <text x="520" y="307" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="700">→</text>
-    <rect x="556" y="290" width="268" height="34" rx="7" fill="#27272a" stroke="rgba(161,161,170,0.3)" stroke-width="1" />
-    <text x="690" y="307" text-anchor="middle" dominant-baseline="central" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="700">
-      Ara Toplam: 1.360 ₺ (Taslak)
+    <!-- Left Panel Content + Simulated Cashier Click on "+ Sepete Ekle" -->
+    <g transform="translate(358, 229)">
+      <g class="btn1-press">
+        <rect x="0" y="0" width="136" height="24" rx="6" fill="#ffa94d" />
+        <text x="68" y="12" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">+ Sepete Ekle</text>
+      </g>
+      <g transform="translate(96, 14)">
+        <circle class="clk1" cx="0" cy="0" r="11" fill="none" stroke="#00ceff" stroke-width="2" />
+        <g class="cur1">
+          <path d="M 0 0 L 0 13 L 3.8 10 L 6.6 15.5 L 8.8 14.4 L 6 9 L 10.5 9 Z" fill="#ffffff" stroke="#0b0c10" stroke-width="1.2" stroke-linejoin="round" />
+        </g>
+      </g>
+    </g>
+
+    <g class="line1-in">
+      <text x="52" y="280" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5">30,0 L  Kurşunsuz 95 (40 ₺/L)</text>
+      <text x="490" y="280" text-anchor="end" fill="#f4f4f5" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">1.200,00 ₺</text>
+    </g>
+    <g class="line2-in">
+      <text x="52" y="305" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5">2 Adet  Filtre Kahve (80 ₺)</text>
+      <text x="490" y="305" text-anchor="end" fill="#f4f4f5" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">160,00 ₺</text>
+    </g>
+    <line x1="52" y1="326" x2="490" y2="326" stroke="rgba(161,161,170,0.16)" stroke-width="1" stroke-dasharray="3 3" />
+    <g class="tot1-pre">
+      <text x="52" y="352" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5">SEPET BOŞ — ÜRÜN EKLENİYOR...</text>
+      <text x="490" y="352" text-anchor="end" fill="#71717a" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" font-weight="700">0,00 ₺</text>
+    </g>
+    <g class="tot1-post">
+      <text x="52" y="352" fill="#ffa94d" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">ARA TOPLAM (TASLAK SEPET)</text>
+      <text x="490" y="352" text-anchor="end" fill="#ffa94d" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" font-weight="800">1.360,00 ₺</text>
+    </g>
+
+    <!-- Right Panel Content -->
+    <rect x="884" y="230" width="108" height="22" rx="5" fill="#1e2430" stroke="rgba(0,206,255,0.4)" stroke-width="1" />
+    <text x="938" y="241" text-anchor="middle" dominant-baseline="central" fill="#00ceff" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">TASLAK OLUŞTU</text>
+    <g class="line1-in">
+      <text x="550" y="282" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• Sale.AddFuelLine(30L, 40₺) doğrulandı</text>
+    </g>
+    <g class="line2-in">
+      <text x="550" y="306" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• Sale.AddDryLine(2x Kahve, 80₺) eklendi</text>
+    </g>
+    <rect x="550" y="326" width="440" height="34" rx="6" fill="#181b24" stroke="#27272a" stroke-width="1" />
+    <text x="770" y="343" text-anchor="middle" dominant-baseline="central" fill="#94a3b8" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5">
+      Mevcut Vardiya: 14 Fiş  •  410,0 L Yakıt  •  18.400 ₺ Ciro
     </text>
 
     <!-- Cyan Step Caption -->
-    <text x="34" y="382" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
-      Adım 1: Kasiyer sepete 30L Kurşunsuz 95 (1.200 ₺) ve 2 adet Filtre Kahve (160 ₺) ekler
+    <text x="34" y="405" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
+      Adım 1/5: Kasiyer "+ Sepete Ekle" ile 30L yakıt (1.200 ₺) ve 2 adet kahveyi (160 ₺) sepete ekler
     </text>
 
-    <!-- Player Status, Progress & Counter -->
-    <text x="520" y="424" text-anchor="middle" fill="#e4e4e7" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">
-      Sepete yakıt ve market ürünü eklendi
-    </text>
-    <rect x="172" y="447" width="140" height="4" rx="2" fill="#22c55e" />
-    <circle cx="312" cy="449" r="4.5" fill="#22c55e" />
-    <text x="908" y="449" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="600">
-      1 / 5
-    </text>
+    <!-- Active Stepper Card 01 -->
+    <rect x="34" y="428" width="186" height="68" rx="9" fill="#17222d" stroke="#00ceff" stroke-width="1.8" />
+    <circle cx="51" cy="443" r="3.5" fill="#00ceff" />
+    <text x="61" y="447" fill="#00ceff" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">AKTİF • 01</text>
+    <text x="48" y="467" fill="#ffffff" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Sepete Ürün Ekle</text>
+    <line class="tm1" x1="46" y1="484" x2="208" y2="484" stroke="#00ceff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="162" />
   </g>
 
-  <!-- ==================== STAGE 2: ÇAPRAZ KAMPANYA ÖNİZLEME (20% - 40%) ==================== -->
-  <g class="s2">
-    <!-- Active Node Halos & Borders (Node 2 & Node 3) -->
-    <rect x="233" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="236" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
-    <rect x="435" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="438" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
 
-    <!-- Active Connector + Traveling Dot -->
-    <line x1="400" y1="174" x2="438" y2="174" stroke="#00ceff" stroke-width="2.5" stroke-linecap="round" />
-    <g transform="translate(400, 174)">
-      <circle class="dot2" cx="0" cy="0" r="4" fill="#00ceff" />
+  <!-- ================================================================================== -->
+  <!-- ==================== STAGE 2: ÇAPRAZ KAMPANYA ÖNİZLEME (20% - 40%) =============== -->
+  <!-- ================================================================================== -->
+  <g class="s2">
+    <!-- Node 1 Completed Check -->
+    <rect x="34" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="185" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="185" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+
+    <!-- Active Nodes 2 & 3 -->
+    <rect x="233" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="236" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect x="435" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="438" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect class="ring2" x="431" y="117" width="178" height="92" rx="14" fill="none" stroke="#00ceff" stroke-width="2.5" />
+
+    <!-- Streaming Connector 2->3 + Clean Orb -->
+    <line class="stream" x1="400" y1="163" x2="435" y2="163" stroke="#00ceff" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arr-cyan)" />
+    <g transform="translate(400, 163)">
+      <circle class="orb2" cx="0" cy="0" r="4.5" fill="#00ceff" />
     </g>
 
-    <!-- Floating Gliding Packet Pill -->
-    <g transform="translate(226, 80)">
+    <!-- Gliding Packet Pill -->
+    <g transform="translate(226, 72)">
       <g class="glide2">
-        <rect x="0" y="0" width="350" height="34" rx="8" fill="#18181b" stroke="rgba(0,206,255,0.5)" stroke-width="1.2" />
+        <rect x="0" y="0" width="350" height="34" rx="8" fill="#181a22" stroke="rgba(0,206,255,0.55)" stroke-width="1.2" />
         <rect x="6" y="5" width="76" height="24" rx="5" fill="#c4b5fd" />
         <text x="44" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">KAMPANYA</text>
         <rect x="88" y="5" width="122" height="24" rx="5" fill="#ffa94d" />
@@ -298,51 +559,77 @@
       </g>
     </g>
 
-    <!-- Live State Box Row -->
-    <rect x="216" y="290" width="268" height="34" rx="7" fill="#c4b5fd" />
-    <text x="350" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      Brüt: 1.360 ₺ | İndirim: -80 ₺
-    </text>
-    <text x="520" y="307" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="700">→</text>
-    <rect x="556" y="290" width="268" height="34" rx="7" fill="#38d9a9" />
-    <text x="690" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      Net Ödenecek: 1.280 ₺
+    <!-- Left Panel Content (Discount Applied) -->
+    <rect x="358" y="230" width="136" height="22" rx="6" fill="#231c34" stroke="rgba(196,181,253,0.45)" stroke-width="1" />
+    <text x="426" y="241" text-anchor="middle" dominant-baseline="central" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">İNDİRİM ÖNİZLEME</text>
+    <text x="52" y="276" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">30,0 L  Kurşunsuz 95</text>
+    <text x="490" y="276" text-anchor="end" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">1.200,00 ₺</text>
+    <text x="52" y="297" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">2 Adet  Filtre Kahve</text>
+    <text x="490" y="297" text-anchor="end" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">160,00 ₺</text>
+    <rect x="48" y="307" width="446" height="24" rx="5" fill="#142923" stroke="rgba(56,217,169,0.4)" stroke-width="1" />
+    <text x="56" y="319" dominant-baseline="central" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.8" font-weight="700">★ Çapraz Kampanya (%50 Kahve)</text>
+    <text x="486" y="319" text-anchor="end" dominant-baseline="central" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">-80,00 ₺</text>
+    <text x="52" y="354" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">ÖDENECEK NET TUTAR</text>
+    <text x="490" y="354" text-anchor="end" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" font-weight="800">1.280,00 ₺</text>
+
+    <!-- Right Panel Content -->
+    <rect x="876" y="230" width="116" height="22" rx="5" fill="#231c34" stroke="rgba(196,181,253,0.45)" stroke-width="1" />
+    <text x="934" y="241" text-anchor="middle" dominant-baseline="central" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">KURAL EŞLEŞTİ</text>
+    <text x="550" y="282" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• Yakıt tutarı (1.200₺) ≥ 1.000₺ eşiği OK</text>
+    <text x="550" y="306" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• En avantajlı aktif kural: Kahve %50 (-80₺)</text>
+    <rect x="550" y="326" width="440" height="34" rx="6" fill="#191724" stroke="rgba(196,181,253,0.3)" stroke-width="1" />
+    <text x="770" y="343" text-anchor="middle" dominant-baseline="central" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600">
+      Önizleme aşaması: Veritabanına henüz kayıt yazılmaz
     </text>
 
     <!-- Cyan Step Caption -->
-    <text x="34" y="382" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
-      Adım 2: CampaignManager 1.000 ₺ yakıt eşiğini doğrular; kahveye %50 (-80 ₺) indirim uygular
+    <text x="34" y="405" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
+      Adım 2/5: CampaignManager 1.000 ₺ yakıt eşiğini doğrular; kahveye %50 (-80 ₺) çapraz indirim uygular
     </text>
 
-    <!-- Player Status, Progress & Counter -->
-    <text x="520" y="424" text-anchor="middle" fill="#e4e4e7" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">
-      Çapraz kampanya indirimi hesaplandı (-80 ₺)
-    </text>
-    <rect x="172" y="447" width="280" height="4" rx="2" fill="#22c55e" />
-    <circle cx="452" cy="449" r="4.5" fill="#22c55e" />
-    <text x="908" y="449" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="600">
-      2 / 5
-    </text>
+    <!-- Stepper: 01 Done, 02 Active -->
+    <rect x="34" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="48" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="48" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Sepete Ürün Ekle</text>
+    <line x1="46" y1="484" x2="208" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="230" y="428" width="186" height="68" rx="9" fill="#17222d" stroke="#00ceff" stroke-width="1.8" />
+    <circle cx="247" cy="443" r="3.5" fill="#00ceff" />
+    <text x="257" y="447" fill="#00ceff" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">AKTİF • 02</text>
+    <text x="244" y="467" fill="#ffffff" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Kampanya (%50)</text>
+    <line class="tm2" x1="242" y1="484" x2="404" y2="484" stroke="#00ceff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="162" />
   </g>
 
-  <!-- ==================== STAGE 3: SATIŞ BİTİRME & EVENT FIRLATMA (40% - 60%) ==================== -->
-  <g class="s3">
-    <!-- Active Node Halos & Borders (Node 3 & Node 4) -->
-    <rect x="435" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="438" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
-    <rect x="637" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="640" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
 
-    <!-- Active Connector + Traveling Dot -->
-    <line x1="602" y1="174" x2="640" y2="174" stroke="#00ceff" stroke-width="2.5" stroke-linecap="round" />
-    <g transform="translate(602, 174)">
-      <circle class="dot3" cx="0" cy="0" r="4" fill="#00ceff" />
+  <!-- ================================================================================== -->
+  <!-- ==================== STAGE 3: SATIŞ TAMAMLAMA & EVENT (40% - 60%) ================ -->
+  <!-- ================================================================================== -->
+  <g class="s3">
+    <!-- Nodes 1 & 2 Completed Checks -->
+    <rect x="34" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="185" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="185" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+    <rect x="236" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="387" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="387" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+
+    <!-- Active Nodes 3 & 4 -->
+    <rect x="435" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="438" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect x="637" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="640" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect class="ring3" x="633" y="117" width="178" height="92" rx="14" fill="none" stroke="#00ceff" stroke-width="2.5" />
+
+    <!-- Streaming Connector 3->4 + Clean Orb -->
+    <line class="stream" x1="602" y1="163" x2="637" y2="163" stroke="#00ceff" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arr-cyan)" />
+    <g transform="translate(602, 163)">
+      <circle class="orb3" cx="0" cy="0" r="4.5" fill="#00ceff" />
     </g>
 
-    <!-- Floating Gliding Packet Pill -->
-    <g transform="translate(396, 80)">
+    <!-- Gliding Packet Pill -->
+    <g transform="translate(396, 72)">
       <g class="glide3">
-        <rect x="0" y="0" width="354" height="34" rx="8" fill="#18181b" stroke="rgba(0,206,255,0.5)" stroke-width="1.2" />
+        <rect x="0" y="0" width="354" height="34" rx="8" fill="#181a22" stroke="rgba(0,206,255,0.55)" stroke-width="1.2" />
         <rect x="6" y="5" width="76" height="24" rx="5" fill="#38d9a9" />
         <text x="44" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">COMPLETE</text>
         <rect x="88" y="5" width="110" height="24" rx="5" fill="#93c5fd" />
@@ -353,43 +640,93 @@
       </g>
     </g>
 
-    <!-- Live State Box Row -->
-    <rect x="216" y="290" width="268" height="34" rx="7" fill="#38d9a9" />
-    <text x="350" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      Fiş: COMPLETED (1.280 ₺)
-    </text>
-    <text x="520" y="307" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="700">→</text>
-    <rect x="556" y="290" width="268" height="34" rx="7" fill="#93c5fd" />
-    <text x="690" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      EventBus: Olay Yayınlandı
+    <!-- Left Panel + Simulated Cashier Click on "Satışı Tamamla" -->
+    <g transform="translate(346, 229)">
+      <g class="btn3-press">
+        <rect x="0" y="0" width="148" height="24" rx="6" fill="#38d9a9" />
+        <text x="74" y="12" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">✓ Satışı Tamamla</text>
+      </g>
+      <g transform="translate(102, 14)">
+        <circle class="clk3" cx="0" cy="0" r="11" fill="none" stroke="#38d9a9" stroke-width="2" />
+        <g class="cur3">
+          <path d="M 0 0 L 0 13 L 3.8 10 L 6.6 15.5 L 8.8 14.4 L 6 9 L 10.5 9 Z" fill="#ffffff" stroke="#0b0c10" stroke-width="1.2" stroke-linejoin="round" />
+        </g>
+      </g>
+    </g>
+
+    <text x="52" y="280" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">30,0 L Yakıt + 2x Kahve (Brüt)</text>
+    <text x="490" y="280" text-anchor="end" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">1.360,00 ₺</text>
+    <text x="52" y="303" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">★ Uygulanan Kampanya İndirimi</text>
+    <text x="490" y="303" text-anchor="end" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="700">-80,00 ₺</text>
+    <line x1="52" y1="322" x2="490" y2="322" stroke="rgba(161,161,170,0.16)" stroke-width="1" />
+    <g class="stamp3-pre">
+      <text x="52" y="350" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">ONAY BEKLENİYOR...</text>
+      <text x="490" y="350" text-anchor="end" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" font-weight="800">1.280,00 ₺</text>
+    </g>
+    <g class="stamp3-post">
+      <rect x="50" y="332" width="166" height="28" rx="6" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+      <text x="133" y="346" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">FİŞ: COMPLETED ✓</text>
+      <text x="490" y="346" text-anchor="end" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" font-weight="800">1.280,00 ₺</text>
+    </g>
+
+    <!-- Right Panel Content -->
+    <rect x="868" y="230" width="124" height="22" rx="5" fill="#162534" stroke="rgba(147,197,253,0.45)" stroke-width="1" />
+    <text x="930" y="241" text-anchor="middle" dominant-baseline="central" fill="#93c5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">EVENT YAYINLANDI</text>
+    <text x="550" y="282" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• Sale.Complete(now) fiş durumunu kilitledi</text>
+    <text x="550" y="306" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• AddLocalEvent(SaleCompletedEvent) eklendi</text>
+    <rect x="550" y="326" width="440" height="34" rx="6" fill="#14232e" stroke="rgba(0,206,255,0.4)" stroke-width="1" />
+    <text x="770" y="343" text-anchor="middle" dominant-baseline="central" fill="#00ceff" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">
+      ILocalEventBus → ShiftSummaryHandler tetiklendi
     </text>
 
     <!-- Cyan Step Caption -->
-    <text x="34" y="382" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
-      Adım 3: Kasiyer satışı onaylar; Sale.Complete() fişi kapatır ve SaleCompletedEvent fırlatır
+    <text x="34" y="405" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
+      Adım 3/5: Kasiyer "Satışı Tamamla"ya tıklar; fiş kapatılır ve SaleCompletedEvent yayınlanır
     </text>
 
-    <!-- Player Status, Progress & Counter -->
-    <text x="520" y="424" text-anchor="middle" fill="#e4e4e7" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">
-      Satış fişi kapatıldı ve event yayınlandı
-    </text>
-    <rect x="172" y="447" width="420" height="4" rx="2" fill="#22c55e" />
-    <circle cx="592" cy="449" r="4.5" fill="#22c55e" />
-    <text x="908" y="449" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="600">
-      3 / 5
-    </text>
+    <!-- Stepper: 01-02 Done, 03 Active -->
+    <rect x="34" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="48" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="48" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Sepete Ürün Ekle</text>
+    <line x1="46" y1="484" x2="208" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="230" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="244" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="244" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Kampanya (%50)</text>
+    <line x1="242" y1="484" x2="404" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="426" y="428" width="186" height="68" rx="9" fill="#17222d" stroke="#00ceff" stroke-width="1.8" />
+    <circle cx="443" cy="443" r="3.5" fill="#00ceff" />
+    <text x="453" y="447" fill="#00ceff" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">AKTİF • 03</text>
+    <text x="440" y="467" fill="#ffffff" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Satışı Tamamla</text>
+    <line class="tm3" x1="438" y1="484" x2="600" y2="484" stroke="#00ceff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="162" />
   </g>
 
-  <!-- ==================== STAGE 4: VARDİYA MUTABAKATI (60% - 80%) ==================== -->
-  <g class="s4">
-    <!-- Active Node Halo & Border (Node 4) -->
-    <rect x="637" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="640" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
 
-    <!-- Floating Pulse Packet Pill Above Node 4 -->
-    <g transform="translate(545, 80)">
+  <!-- ================================================================================== -->
+  <!-- ==================== STAGE 4: VARDİYA MUTABAKATI (60% - 80%) ===================== -->
+  <!-- ================================================================================== -->
+  <g class="s4">
+    <!-- Nodes 1, 2 & 3 Completed Checks -->
+    <rect x="34" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="185" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="185" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+    <rect x="236" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="387" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="387" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+    <rect x="438" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="589" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="589" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+
+    <!-- Active Node 4 -->
+    <rect x="637" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.24)" stroke-width="5" />
+    <rect x="640" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <rect class="ring4" x="633" y="117" width="178" height="92" rx="14" fill="none" stroke="#00ceff" stroke-width="2.5" />
+
+    <!-- Pulse Packet Pill Above Node 4 -->
+    <g transform="translate(545, 72)">
       <g class="pulse4">
-        <rect x="0" y="0" width="354" height="34" rx="8" fill="#18181b" stroke="rgba(0,206,255,0.5)" stroke-width="1.2" />
+        <rect x="0" y="0" width="354" height="34" rx="8" fill="#181a22" stroke="rgba(0,206,255,0.55)" stroke-width="1.2" />
         <rect x="6" y="5" width="82" height="24" rx="5" fill="#ffa94d" />
         <text x="47" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">MUTABAKAT</text>
         <rect x="94" y="5" width="136" height="24" rx="5" fill="#93c5fd" />
@@ -400,51 +737,103 @@
       </g>
     </g>
 
-    <!-- Live State Box Row -->
-    <rect x="216" y="290" width="268" height="34" rx="7" fill="#38d9a9" />
-    <text x="350" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      Fiş: COMPLETED (1.280 ₺)
-    </text>
-    <text x="520" y="307" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="700">→</text>
-    <rect x="556" y="290" width="268" height="34" rx="7" fill="#ffa94d" />
-    <text x="690" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      Vardiya: +1 Fiş • +30L • +1.280 ₺
-    </text>
+    <!-- Left Panel Content -->
+    <rect x="372" y="230" width="122" height="22" rx="6" fill="#132a1f" stroke="rgba(74,222,128,0.45)" stroke-width="1" />
+    <text x="433" y="241" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">FİŞ KESİLDİ ✓</text>
+    <text x="52" y="280" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">30,0 L Yakıt + 2x Kahve (Brüt)</text>
+    <text x="490" y="280" text-anchor="end" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">1.360,00 ₺</text>
+    <text x="52" y="303" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">★ Çapraz Kampanya İndirimi</text>
+    <text x="490" y="303" text-anchor="end" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="700">-80,00 ₺</text>
+    <line x1="52" y1="322" x2="490" y2="322" stroke="rgba(161,161,170,0.16)" stroke-width="1" />
+    <rect x="50" y="332" width="166" height="28" rx="6" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="133" y="346" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">FİŞ: COMPLETED ✓</text>
+    <text x="490" y="346" text-anchor="end" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" font-weight="800">1.280,00 ₺</text>
+
+    <!-- Right Panel: 3 Live Incrementing Shift KPI Cards -->
+    <rect x="864" y="230" width="128" height="22" rx="5" fill="#2b2114" stroke="rgba(255,169,77,0.5)" stroke-width="1" />
+    <text x="928" y="241" text-anchor="middle" dominant-baseline="central" fill="#ffa94d" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">VARDİYA GÜNCELLENDİ</text>
+    <text x="550" y="280" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">DailyShiftSummary anlık mutabakat sayaçları:</text>
+
+    <rect x="550" y="296" width="138" height="64" rx="7" fill="#1b1814" stroke="rgba(255,169,77,0.5)" stroke-width="1.2" />
+    <text x="619" y="314" text-anchor="middle" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700">FİŞ ADEDİ</text>
+    <text x="619" y="339" text-anchor="middle" fill="#ffa94d" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13" font-weight="800">14 → 15 (+1)</text>
+
+    <rect x="700" y="296" width="138" height="64" rx="7" fill="#151d28" stroke="rgba(147,197,253,0.5)" stroke-width="1.2" />
+    <text x="769" y="314" text-anchor="middle" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700">YAKIT HACMİ</text>
+    <text x="769" y="339" text-anchor="middle" fill="#93c5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="800">410 → 440 L</text>
+
+    <rect x="850" y="296" width="142" height="64" rx="7" fill="#13251f" stroke="rgba(56,217,169,0.5)" stroke-width="1.2" />
+    <text x="921" y="314" text-anchor="middle" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700">NET CİRO</text>
+    <text x="921" y="339" text-anchor="middle" fill="#38d9a9" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="800">19.680 ₺</text>
 
     <!-- Cyan Step Caption -->
-    <text x="34" y="382" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
-      Adım 4: ShiftSummaryHandler olayı yakalar ve günlük vardiya mutabakat özetini günceller
+    <text x="34" y="405" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
+      Adım 4/5: ShiftSummaryHandler olayı yakalar; vardiya fiş, litre ve ciro sayaçlarını günceller
     </text>
 
-    <!-- Player Status, Progress & Counter -->
-    <text x="520" y="424" text-anchor="middle" fill="#e4e4e7" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">
-      Günlük vardiya mutabakatı güncellendi
-    </text>
-    <rect x="172" y="447" width="560" height="4" rx="2" fill="#22c55e" />
-    <circle cx="732" cy="449" r="4.5" fill="#22c55e" />
-    <text x="908" y="449" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="600">
-      4 / 5
-    </text>
+    <!-- Stepper: 01-03 Done, 04 Active -->
+    <rect x="34" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="48" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="48" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Sepete Ürün Ekle</text>
+    <line x1="46" y1="484" x2="208" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="230" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="244" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="244" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Kampanya (%50)</text>
+    <line x1="242" y1="484" x2="404" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="426" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="440" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="440" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Satışı Tamamla</text>
+    <line x1="438" y1="484" x2="600" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="622" y="428" width="186" height="68" rx="9" fill="#17222d" stroke="#00ceff" stroke-width="1.8" />
+    <circle cx="639" cy="443" r="3.5" fill="#00ceff" />
+    <text x="649" y="447" fill="#00ceff" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">AKTİF • 04</text>
+    <text x="636" y="467" fill="#ffffff" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Vardiya Özeti</text>
+    <line class="tm4" x1="634" y1="484" x2="796" y2="484" stroke="#00ceff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="162" />
   </g>
 
-  <!-- ==================== STAGE 5: ATOMİK VERİTABANI KAYDI (80% - 100%) ==================== -->
-  <g class="s5">
-    <!-- Active Node Halos & Borders (Node 4 & Node 5) -->
-    <rect x="637" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="6" />
-    <rect x="640" y="136" width="164" height="76" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
-    <rect x="839" y="133" width="170" height="82" rx="12" fill="none" stroke="rgba(74,222,128,0.26)" stroke-width="6" />
-    <rect x="842" y="136" width="164" height="76" rx="10" fill="none" stroke="#4ade80" stroke-width="2" />
 
-    <!-- Active Connector + Traveling Dot -->
-    <line x1="804" y1="174" x2="842" y2="174" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" />
-    <g transform="translate(804, 174)">
-      <circle class="dot5" cx="0" cy="0" r="4" fill="#4ade80" />
+  <!-- ================================================================================== -->
+  <!-- ==================== STAGE 5: ATOMİK VERİTABANI KAYDI (80% - 100%) =============== -->
+  <!-- ================================================================================== -->
+  <g class="s5">
+    <!-- Nodes 1, 2, 3, 4 & 5 Completed Checks -->
+    <rect x="34" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="185" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="185" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+    <rect x="236" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="387" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="387" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+    <rect x="438" y="124" width="164" height="78" rx="10" fill="none" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+    <circle cx="589" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="589" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+
+    <!-- Active Nodes 4 & 5 -->
+    <rect x="637" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(0,206,255,0.22)" stroke-width="5" />
+    <rect x="640" y="124" width="164" height="78" rx="10" fill="none" stroke="#00ceff" stroke-width="2" />
+    <circle cx="791" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+    <text x="791" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
+
+    <rect x="839" y="121" width="170" height="84" rx="12" fill="none" stroke="rgba(74,222,128,0.26)" stroke-width="5" />
+    <rect x="842" y="124" width="164" height="78" rx="10" fill="none" stroke="#4ade80" stroke-width="2" />
+    <rect class="ring5" x="835" y="117" width="178" height="92" rx="14" fill="none" stroke="#4ade80" stroke-width="2.5" />
+    <g class="chk5-in">
+      <circle cx="993" cy="137" r="7.5" fill="#132a1f" stroke="#4ade80" stroke-width="1.2" />
+      <text x="993" y="137.5" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="800">✓</text>
     </g>
 
-    <!-- Floating Gliding Packet Pill -->
-    <g transform="translate(580, 80)">
+    <!-- Streaming Connector 4->5 + Clean Orb -->
+    <line class="stream" x1="804" y1="163" x2="839" y2="163" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arr-green)" />
+    <g transform="translate(804, 163)">
+      <circle class="orb5" cx="0" cy="0" r="4.5" fill="#4ade80" />
+    </g>
+
+    <!-- Gliding Packet Pill -->
+    <g transform="translate(582, 72)">
       <g class="glide5">
-        <rect x="0" y="0" width="326" height="34" rx="8" fill="#18181b" stroke="rgba(74,222,128,0.55)" stroke-width="1.2" />
+        <rect x="0" y="0" width="326" height="34" rx="8" fill="#181a22" stroke="rgba(74,222,128,0.6)" stroke-width="1.2" />
         <rect x="6" y="5" width="86" height="24" rx="5" fill="#4ade80" />
         <text x="49" y="17" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">UoW COMMIT</text>
         <rect x="98" y="5" width="78" height="24" rx="5" fill="#38d9a9" />
@@ -455,30 +844,58 @@
       </g>
     </g>
 
-    <!-- Live State Box Row -->
-    <rect x="216" y="290" width="268" height="34" rx="7" fill="#4ade80" />
-    <text x="350" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      BBAYSales KAYDEDİLDİ ✓
-    </text>
-    <text x="520" y="307" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="15" font-weight="700">+</text>
-    <rect x="556" y="290" width="268" height="34" rx="7" fill="#4ade80" />
-    <text x="690" y="307" text-anchor="middle" dominant-baseline="central" fill="#18181b" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
-      DailyShiftSummary COMMIT ✓
+    <!-- Left Panel: Persisted Receipt -->
+    <rect x="356" y="230" width="138" height="22" rx="6" fill="#132a1f" stroke="#4ade80" stroke-width="1" />
+    <text x="425" y="241" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">DB KAYDI TAMAM ✓</text>
+    <text x="52" y="280" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">30,0 L Yakıt + 2x Kahve (Brüt)</text>
+    <text x="490" y="280" text-anchor="end" fill="#cbd5e1" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">1.360,00 ₺</text>
+    <text x="52" y="303" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">★ Çapraz Kampanya İndirimi</text>
+    <text x="490" y="303" text-anchor="end" fill="#c4b5fd" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="700">-80,00 ₺</text>
+    <line x1="52" y1="322" x2="490" y2="322" stroke="rgba(161,161,170,0.16)" stroke-width="1" />
+    <rect x="50" y="332" width="214" height="28" rx="6" fill="#4ade80" />
+    <text x="157" y="346" text-anchor="middle" dominant-baseline="central" fill="#0b0c10" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10.5" font-weight="800">BBAYSales KAYDEDİLDİ ✓</text>
+    <text x="490" y="346" text-anchor="end" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="13.5" font-weight="800">1.280,00 ₺</text>
+
+    <!-- Right Panel: Atomic Transaction Commit Summary -->
+    <rect x="868" y="230" width="124" height="22" rx="5" fill="#132a1f" stroke="#4ade80" stroke-width="1" />
+    <text x="930" y="241" text-anchor="middle" dominant-baseline="central" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">COMMIT BAŞARILI</text>
+    <text x="550" y="282" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• Tek Unit of Work içinde SQL Server'a yazıldı</text>
+    <text x="550" y="306" fill="#e4e4e7" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11">• Hata olursa fiş ve vardiya birlikte geri alınır</text>
+    <rect x="550" y="326" width="440" height="34" rx="6" fill="#4ade80" />
+    <text x="770" y="343" text-anchor="middle" dominant-baseline="central" fill="#0b0c10" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="800">
+      BBAYSales + BBAYDailyShiftSummaries COMMIT ✓
     </text>
 
-    <!-- Cyan Step Caption -->
-    <text x="34" y="382" fill="#00ceff" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
-      Adım 5: Satış fişi ve vardiya özeti tek atomik transaction ile SQL Server'a kaydedilir
+    <!-- Step Caption -->
+    <text x="34" y="405" fill="#4ade80" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace" font-size="12.5" font-weight="700">
+      Adım 5/5: Satış fişi ve vardiya özeti tek atomik transaction ile SQL Server'a kalıcı olarak kaydedilir
     </text>
 
-    <!-- Player Status, Progress & Counter -->
-    <text x="520" y="424" text-anchor="middle" fill="#e4e4e7" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">
-      Atomik veritabanı kaydı tamamlandı
-    </text>
-    <rect x="172" y="447" width="700" height="4" rx="2" fill="#22c55e" />
-    <circle cx="872" cy="449" r="4.5" fill="#22c55e" />
-    <text x="908" y="449" text-anchor="middle" dominant-baseline="central" fill="#a1a1aa" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="11" font-weight="600">
-      5 / 5
-    </text>
+    <!-- Stepper: 01-04 Done, 05 Active -->
+    <rect x="34" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="48" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="48" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Sepete Ürün Ekle</text>
+    <line x1="46" y1="484" x2="208" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="230" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="244" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="244" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Kampanya (%50)</text>
+    <line x1="242" y1="484" x2="404" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="426" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="440" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="440" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Satışı Tamamla</text>
+    <line x1="438" y1="484" x2="600" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="622" y="428" width="186" height="68" rx="9" fill="#111f18" stroke="rgba(74,222,128,0.45)" stroke-width="1.2" />
+    <text x="636" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="700">✓ TAMAMLANDI</text>
+    <text x="636" y="467" fill="#bbf7d0" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="600">Vardiya Özeti</text>
+    <line x1="634" y1="484" x2="796" y2="484" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+
+    <rect x="818" y="428" width="188" height="68" rx="9" fill="#12241b" stroke="#4ade80" stroke-width="1.8" />
+    <circle cx="835" cy="443" r="3.5" fill="#4ade80" />
+    <text x="845" y="447" fill="#4ade80" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="10" font-weight="800">AKTİF • 05</text>
+    <text x="832" y="467" fill="#ffffff" font-family="'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Atomik DB Kayıt</text>
+    <line class="tm5" x1="830" y1="484" x2="992" y2="484" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="162" />
   </g>
 </svg>
