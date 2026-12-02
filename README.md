@@ -81,8 +81,6 @@ Satış kapatma işlemi ile günlük vardiya mutabakatı (`DailyShiftSummary`) a
 
 ![ILocalEventBus Olay Akışı](docs/eventbus-flow.svg)
 
-> **Etkileşimli Simülatör:** Adım adım oynatma ve hata/rollback simülasyonu için [`docs/eventbus-interactive.html`](docs/eventbus-interactive.html) dosyasını tarayıcınızda açabilirsiniz.
-
 ---
 
 ## 4. Çözüm Yapısı
