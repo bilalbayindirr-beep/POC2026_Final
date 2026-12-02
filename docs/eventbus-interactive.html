@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POC2026 — ILocalEventBus Etkileşimli Mimari Simülatörü</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #15171e;
+      --border: #27272a;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --primary: #00ceff;
+      --primary-fg: #0b0c10;
+      --warning: #fbbf24;
+      --success: #4ade80;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    button:hover { opacity: 0.9; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--card); color: var(--muted); }
+    .uow-box { margin-top: 20px; border: 1px dashed #3f3f46; border-radius: 12px; padding: 16px; background: rgba(24,24,27,0.45); }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+    .node {
+      text-align: left; padding: 12px; border-radius: 10px; background: var(--card);
+      border: 1.5px solid var(--border); transition: transform .18s, border-color .18s;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .node:hover { transform: translateY(-2px); }
+    .node.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0,206,255,0.2); }
+    .node.done { border-color: var(--success); }
+    .node.err { border-color: var(--error); box-shadow: 0 0 0 2px rgba(248,113,113,0.25); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .panels { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; margin-top: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    pre { margin: 10px 0 0; overflow-x: auto; font-size: 12.5px; line-height: 1.5; color: #d4d4d8; }
+    @media (max-width: 780px) {
+      .grid-5 { grid-template-columns: 1fr; }
+      .panels { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="controls">
+        <button id="btnPlay" class="primary">▶ Akışı Oynat</button>
+        <button id="btnNext">Sonraki Adım</button>
+        <button id="btnReset">Sıfırla</button>
+      </div>
+      <div class="controls">
+        <label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input id="chkError" type="checkbox" /> Hata / Rollback Simüle Et
+        </label>
+        <span id="uowBadge" class="badge">UoW: Hazır</span>
+      </div>
+    </div>
+
+    <div class="uow-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="muted">Tek Atomik Unit of Work (EF Core + SQL Server Transaction)</span>
+        <span id="stepCounter" class="mono muted">Adım 0 / 5</span>
+      </div>
+      <div class="grid-5">
+        <button data-step="1" class="node"><span class="mono muted">BBAY.Application</span><strong>SaleAppService</strong><span class="mono" style="color:var(--primary);margin-top:8px;">CreateAsync()</span></button>
+        <button data-step="2" class="node"><span class="mono muted">BBAY.Domain</span><strong>Sale Aggregate</strong><span class="mono" style="color:var(--primary);margin-top:8px;">Complete()</span></button>
+        <button data-step="3" class="node"><span class="mono muted">ABP EventBus</span><strong>ILocalEventBus</strong><span class="mono" style="color:var(--warning);margin-top:8px;">SaleCompleted</span></button>
+        <button data-step="4" class="node"><span class="mono muted">BBAY.Domain</span><strong>ShiftHandler</strong><span class="mono" style="color:var(--primary);margin-top:8px;">HandleEvent()</span></button>
+        <button data-step="5" class="node"><span class="mono muted">EF Core / SQL</span><strong>ShiftSummary</strong><span class="mono" style="color:var(--success);margin-top:8px;">Commit()</span></button>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <strong id="detailTitle">Mimariyi Keşfet</strong>
+          <span id="detailModule" class="mono muted">BBAY Modülü</span>
+        </div>
+        <p id="detailDesc" class="muted" style="line-height:1.6;margin-top:10px;">
+          Yukarıdaki düğümlere tıklayın veya <strong>Akışı Oynat</strong> düğmesine basarak bir satışın <code>ILocalEventBus</code> üzerinden vardiya mutabakatını nasıl güncellediğini adım adım izleyin.
+        </p>
+        <div id="detailBenefit" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;">
+          <strong>Fayda:</strong> Gevşek bağlılık + tek atomik veritabanı transaction garantisi.
+        </div>
+      </div>
+
+      <div class="panel mono">
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
+          <span style="color:var(--warning)">SaleCompletedEvent</span>
+          <span id="payloadStatus" class="muted">Bekliyor</span>
+        </div>
+        <pre>{
+  "Receipt": "BBAY-20261202-A4F1",
+  "FuelLiters": 35.0,
+  "FuelGross": "₺1.540,00",
+  "DryGross": "₺120,00",
+  "Discount": "-₺60,00",
+  "NetAmount": "₺1.600,00"
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STEPS = [
+      { title: "1. Satış Talebi & UoW Başlangıcı", module: "BBAY.Application / SaleAppService.cs", desc: "CreateAsync() yeni bir Sale aggregate'i oluşturur, yakıt ve market satırlarını ekler, CampaignManager ile çapraz indirimi uygular ve ABP Unit of Work transaction'ını başlatır.", benefit: "Fayda: Uygulama servisi vardiya özetini hiç bilmez; yalnızca satış akışını orkestre eder.", uow: "UoW: Transaction Açık", color: "var(--primary)", status: "Hazırlanıyor" },
+      { title: "2. Satışı Kapat & Yerel Olay Ekle", module: "BBAY.Domain / Sale.cs", desc: "sale.Complete(now) tutarları doğrular, durumu Completed yapar ve AddLocalEvent(new SaleCompletedEvent(...)) ile olayı aggregate'in yerel olay kuyruğuna ekler.", benefit: "Fayda: Domain kuralları aggregate içinde kapsüllenir; yan etkiler dışarıya olay olarak bildirilir.", uow: "UoW: Event Kuyruğa Eklendi", color: "var(--primary)", status: "Kuyrukta" },
+      { title: "3. ILocalEventBus Yayını", module: "ABP Framework / ILocalEventBus", desc: "_saleRepository.InsertAsync(sale, autoSave: true) çağrıldığında EF Core SaveChanges çalışır ve ABP, SaleCompletedEvent olayını bellek içi ILocalEventBus üzerinden yayınlar.", benefit: "Fayda: Stok düşümü veya sadakat puanı için Sale koduna dokunmadan yeni bir handler eklenebilir.", uow: "UoW: Event Yayınlanıyor", color: "var(--warning)", status: "Yayınlandı" },
+      { title: "4. Vardiya Mutabakatı İşleyici", module: "BBAY.Domain / SaleCompletedShiftSummaryHandler.cs", desc: "ILocalEventHandler<SaleCompletedEvent> olayı yakalar. Günün DailyShiftSummary kaydını bulur (yoksa oluşturur) ve RegisterSale(...) ile toplamları günceller.", benefit: "Fayda: Satış ve vardiya mutabakatı birbirinden bağımsız test edilebilir ve geliştirilebilir.", uow: "UoW: Handler Çalışıyor", color: "var(--primary)", status: "İşleniyor" },
+      { title: "5. Tek Atomik Veritabanı Commit", module: "BBAY.EntityFrameworkCore / SQL Server", desc: "Hem Sale (yakıt + market satırları) hem de güncellenen DailyShiftSummary tek bir SQL Server transaction'ı içinde kalıcı olarak kaydedilir.", benefit: "Fayda: %100 veri tutarlılığı — fiş kesilip vardiya özetinin eksik kalma ihtimali yoktur.", uow: "UoW: Commit Edildi ✓", color: "var(--success)", status: "Tamamlandı ✓" }
+    ];
+    let currentStep = 0, timer = null;
+    const nodes = document.querySelectorAll('.node');
+    const btnPlay = document.getElementById('btnPlay'), btnNext = document.getElementById('btnNext'), btnReset = document.getElementById('btnReset'), chkError = document.getElementById('chkError');
+    const uowBadge = document.getElementById('uowBadge'), stepCounter = document.getElementById('stepCounter');
+    const detailTitle = document.getElementById('detailTitle'), detailModule = document.getElementById('detailModule'), detailDesc = document.getElementById('detailDesc'), detailBenefit = document.getElementById('detailBenefit'), payloadStatus = document.getElementById('payloadStatus');
+
+    function stopAuto() { if (timer) { clearInterval(timer); timer = null; btnPlay.textContent = "▶ Akışı Oynat"; } }
+    function render(step) {
+      currentStep = step;
+      const isFailed = chkError.checked && step >= 4;
+      stepCounter.textContent = `Adım ${step} / 5`;
+      nodes.forEach((n, i) => {
+        const s = i + 1;
+        n.classList.remove('active', 'done', 'err');
+        if (isFailed && s <= 4) n.classList.add('err');
+        else if (s === step) n.classList.add(step === 5 ? 'done' : 'active');
+        else if (s < step) n.classList.add('done');
+      });
+      if (step === 0) {
+        detailTitle.textContent = "Mimariyi Keşfet"; detailModule.textContent = "BBAY Modülü";
+        detailDesc.innerHTML = "Yukarıdaki düğümlere tıklayın veya <strong>Akışı Oynat</strong> düğmesine basarak akışı izleyin.";
+        detailBenefit.innerHTML = "<strong>Fayda:</strong> Gevşek bağlılık + tek atomik veritabanı transaction garantisi.";
+        uowBadge.textContent = "UoW: Hazır"; uowBadge.style.color = "var(--muted)"; uowBadge.style.borderColor = "var(--border)";
+        payloadStatus.textContent = "Bekliyor"; payloadStatus.style.color = "var(--muted)"; return;
+      }
+      if (isFailed) {
+        detailTitle.textContent = "4. Hata Oluştu → Otomatik Rollback!"; detailModule.textContent = "SaleCompletedShiftSummaryHandler.cs";
+        detailDesc.textContent = "Handler içinde bir hata oluştuğunda ILocalEventBus aynı Unit of Work içinde çalıştığı için Sale kaydı da otomatik olarak geri alınır (rollback).";
+        detailBenefit.innerHTML = "<strong>Tutarlılık Koruması:</strong> Yarım kalmış veya vardiya özetine yansımamış tutarsız satış verisi oluşmaz.";
+        uowBadge.textContent = "UoW: Rollback Edildi ✕"; uowBadge.style.color = "var(--error)"; uowBadge.style.borderColor = "var(--error)";
+        payloadStatus.textContent = "Geri Alındı ✕"; payloadStatus.style.color = "var(--error)"; stopAuto(); return;
+      }
+      const d = STEPS[step - 1];
+      detailTitle.textContent = d.title; detailModule.textContent = d.module; detailDesc.textContent = d.desc;
+      detailBenefit.innerHTML = `<strong>${d.benefit.split(':')[0]}:</strong>${d.benefit.split(':').slice(1).join(':')}`;
+      uowBadge.textContent = d.uow; uowBadge.style.color = d.color; uowBadge.style.borderColor = d.color;
+      payloadStatus.textContent = d.status; payloadStatus.style.color = d.color;
+    }
+    btnPlay.onclick = () => {
+      if (timer) { stopAuto(); return; }
+      if (currentStep >= 5 || (chkError.checked && currentStep >= 4)) render(0);
+      btnPlay.textContent = "⏸ Duraklat"; render(currentStep + 1);
+      timer = setInterval(() => { const max = chkError.checked ? 4 : 5; if (currentStep >= max) { stopAuto(); return; } render(currentStep + 1); }, 1500);
+    };
+    btnNext.onclick = () => { stopAuto(); const max = chkError.checked ? 4 : 5; render(currentStep >= max ? 1 : currentStep + 1); };
+    btnReset.onclick = () => { stopAuto(); render(0); };
+    chkError.onchange = () => { stopAuto(); if (currentStep > 0) render(currentStep); };
+    nodes.forEach(n => n.onclick = () => { stopAuto(); render(Number(n.dataset.step)); });
+    render(0);
+  </script>
+</body>
+</html>

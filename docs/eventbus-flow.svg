@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420" text-rendering="geometricPrecision" role="img" aria-label="ILocalEventBus Olay Güdümlü Vardiya Mutabakatı Akışı">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#11131a" />
+      <stop offset="100%" stop-color="#0b0c10" />
+    </linearGradient>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#00ceff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#fbbf24" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4ade80" />
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .stream { stroke-dasharray: 6 6; animation: dashStream 0.8s linear infinite; }
+    .live-dot { animation: livePulse 1.8s ease-in-out infinite; }
+    .n1 { animation: hi1 15s infinite; }
+    .n2 { animation: hi2 15s infinite; }
+    .n3 { animation: hi3 15s infinite; }
+    .n4 { animation: hi4 15s infinite; }
+    .n5 { animation: hi5 15s infinite; }
+    @keyframes dashStream { to { stroke-dashoffset: -24; } }
+    @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes hi1 { 0%, 18% { stroke: #00ceff; stroke-width: 2; } 20%, 100% { stroke: #27272a; stroke-width: 1.2; } }
+    @keyframes hi2 { 0%, 19% { stroke: #27272a; stroke-width: 1.2; } 20%, 38% { stroke: #00ceff; stroke-width: 2; } 40%, 100% { stroke: #27272a; stroke-width: 1.2; } }
+    @keyframes hi3 { 0%, 39% { stroke: #27272a; stroke-width: 1.2; } 40%, 58% { stroke: #fbbf24; stroke-width: 2; } 60%, 100% { stroke: #27272a; stroke-width: 1.2; } }
+    @keyframes hi4 { 0%, 59% { stroke: #27272a; stroke-width: 1.2; } 60%, 78% { stroke: #00ceff; stroke-width: 2; } 80%, 100% { stroke: #27272a; stroke-width: 1.2; } }
+    @keyframes hi5 { 0%, 79% { stroke: #27272a; stroke-width: 1.2; } 80%, 98% { stroke: #4ade80; stroke-width: 2; } 100% { stroke: #27272a; stroke-width: 1.2; } }
+  </style>
+
+  <!-- Background -->
+  <rect width="1040" height="420" rx="14" fill="url(#bg-grad)" stroke="#27272a" stroke-width="1" />
+
+  <!-- Header -->
+  <circle cx="32" cy="30" r="5" fill="#00ceff" class="live-dot" />
+  <text x="46" y="35" fill="#f4f4f5" font-size="16" font-weight="700">ILocalEventBus — Olay Güdümlü Vardiya Mutabakatı Akışı</text>
+  <text x="1010" y="34" fill="#a1a1aa" font-size="12" text-anchor="end" class="mono">BBAY Modülü • ABP Unit of Work</text>
+
+  <!-- Unit of Work Outer Boundary -->
+  <rect x="24" y="54" width="992" height="194" rx="12" fill="#18181b" fill-opacity="0.45" stroke="#3f3f46" stroke-width="1.2" stroke-dasharray="6 4" />
+  <text x="40" y="76" fill="#a1a1aa" font-size="11.5" font-weight="600">TEK ATOMİK UNIT OF WORK (EF Core + SQL Server Transaction — Hata Durumunda Otomatik Rollback)</text>
+
+  <!-- Connectors -->
+  <line x1="204" y1="158" x2="232" y2="158" stroke="#00ceff" stroke-width="2" class="stream" marker-end="url(#arr-cyan)" />
+  <line x1="398" y1="158" x2="426" y2="158" stroke="#fbbf24" stroke-width="2" class="stream" marker-end="url(#arr-amber)" />
+  <line x1="592" y1="158" x2="620" y2="158" stroke="#00ceff" stroke-width="2" class="stream" marker-end="url(#arr-cyan)" />
+  <line x1="786" y1="158" x2="814" y2="158" stroke="#4ade80" stroke-width="2" class="stream" marker-end="url(#arr-green)" />
+
+  <!-- Node 1 -->
+  <g transform="translate(40, 96)">
+    <rect width="164" height="124" rx="10" fill="#18181b" class="n1" />
+    <text x="12" y="22" fill="#71717a" font-size="10.5" class="mono">1 • BBAY.Application</text>
+    <text x="12" y="44" fill="#f4f4f5" font-size="13.5" font-weight="700">SaleAppService</text>
+    <text x="12" y="64" fill="#a1a1aa" font-size="11">Satış oluşturur ve</text>
+    <text x="12" y="79" fill="#a1a1aa" font-size="11">kampanya uygular</text>
+    <line x1="12" y1="94" x2="152" y2="94" stroke="#27272a" />
+    <text x="12" y="112" fill="#00ceff" font-size="11" class="mono">CreateAsync()</text>
+  </g>
+
+  <!-- Node 2 -->
+  <g transform="translate(234, 96)">
+    <rect width="164" height="124" rx="10" fill="#18181b" class="n2" />
+    <text x="12" y="22" fill="#71717a" font-size="10.5" class="mono">2 • BBAY.Domain</text>
+    <text x="12" y="44" fill="#f4f4f5" font-size="13.5" font-weight="700">Sale Aggregate</text>
+    <text x="12" y="64" fill="#a1a1aa" font-size="11">Fişi kapatır ve yerel</text>
+    <text x="12" y="79" fill="#a1a1aa" font-size="11">olayı kuyruğa ekler</text>
+    <line x1="12" y1="94" x2="152" y2="94" stroke="#27272a" />
+    <text x="12" y="112" fill="#00ceff" font-size="11" class="mono">AddLocalEvent()</text>
+  </g>
+
+  <!-- Node 3 -->
+  <g transform="translate(428, 96)">
+    <rect width="164" height="124" rx="10" fill="#18181b" class="n3" />
+    <text x="12" y="22" fill="#71717a" font-size="10.5" class="mono">3 • ABP EventBus</text>
+    <text x="12" y="44" fill="#fbbf24" font-size="13.5" font-weight="700">ILocalEventBus</text>
+    <text x="12" y="64" fill="#a1a1aa" font-size="11">SaveChanges anında</text>
+    <text x="12" y="79" fill="#a1a1aa" font-size="11">bellek içi yayın yapar</text>
+    <line x1="12" y1="94" x2="152" y2="94" stroke="#27272a" />
+    <text x="12" y="112" fill="#fbbf24" font-size="11" class="mono">SaleCompletedEvent</text>
+  </g>
+
+  <!-- Node 4 -->
+  <g transform="translate(622, 96)">
+    <rect width="164" height="124" rx="10" fill="#18181b" class="n4" />
+    <text x="12" y="22" fill="#71717a" font-size="10.5" class="mono">4 • BBAY.Domain</text>
+    <text x="12" y="44" fill="#f4f4f5" font-size="13.5" font-weight="700">ShiftHandler</text>
+    <text x="12" y="64" fill="#a1a1aa" font-size="11">Olayı dinler, günün</text>
+    <text x="12" y="79" fill="#a1a1aa" font-size="11">vardiyasını günceller</text>
+    <line x1="12" y1="94" x2="152" y2="94" stroke="#27272a" />
+    <text x="12" y="112" fill="#00ceff" font-size="11" class="mono">HandleEventAsync()</text>
+  </g>
+
+  <!-- Node 5 -->
+  <g transform="translate(816, 96)">
+    <rect width="184" height="124" rx="10" fill="#18181b" class="n5" />
+    <text x="12" y="22" fill="#71717a" font-size="10.5" class="mono">5 • EF Core / SQL</text>
+    <text x="12" y="44" fill="#4ade80" font-size="13.5" font-weight="700">DailyShiftSummary</text>
+    <text x="12" y="64" fill="#a1a1aa" font-size="11">Sale + ShiftSummary</text>
+    <text x="12" y="79" fill="#a1a1aa" font-size="11">tek commit ile yazılır</text>
+    <line x1="12" y1="94" x2="172" y2="94" stroke="#27272a" />
+    <text x="12" y="112" fill="#4ade80" font-size="11" class="mono">RegisterSale() ✓</text>
+  </g>
+
+  <!-- Bottom Row: Benefits & Event Payload -->
+  <g transform="translate(24, 266)">
+    <rect width="586" height="132" rx="10" fill="#18181b" stroke="#27272a" />
+    <text x="16" y="26" fill="#f4f4f5" font-size="13" font-weight="700">Neden ILocalEventBus?</text>
+    <text x="16" y="50" fill="#a1a1aa" font-size="12">• <tspan fill="#e4e4e7" font-weight="600">Gevşek Bağlılık:</tspan> Sale aggregate'i vardiya özetinin nasıl tutulduğunu bilmez.</text>
+    <text x="16" y="73" fill="#a1a1aa" font-size="12">• <tspan fill="#e4e4e7" font-weight="600">Atomik Tutarlılık:</tspan> Handler hata verirse Sale kaydı da otomatik rollback edilir.</text>
+    <text x="16" y="96" fill="#a1a1aa" font-size="12">• <tspan fill="#e4e4e7" font-weight="600">Genişletilebilirlik:</tspan> Stok düşümü / puan için sadece yeni ILocalEventHandler eklenir.</text>
+    <text x="16" y="118" fill="#71717a" font-size="11" class="mono">Etkileşimli simülatör için: docs/eventbus-interactive.html</text>
+  </g>
+
+  <g transform="translate(626, 266)">
+    <rect width="390" height="132" rx="10" fill="#18181b" stroke="#27272a" />
+    <text x="16" y="25" fill="#fbbf24" font-size="12" font-weight="700" class="mono">SaleCompletedEvent Payload</text>
+    <text x="16" y="48" fill="#d4d4d8" font-size="11.5" class="mono">{ "ReceiptNumber": "BBAY-20261202-A4F1",</text>
+    <text x="16" y="66" fill="#d4d4d8" font-size="11.5" class="mono">  "TotalFuelLiters": 35.0, "FuelGross": 1540.00,</text>
+    <text x="16" y="84" fill="#d4d4d8" font-size="11.5" class="mono">  "DryGross": 120.00,      "Discount": 60.00,</text>
+    <text x="16" y="102" fill="#4ade80" font-size="11.5" class="mono">  "NetAmount": 1600.00,    "Currency": "TRY" }</text>
+  </g>
+</svg>

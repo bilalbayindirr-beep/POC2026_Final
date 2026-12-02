@@ -75,6 +75,14 @@ Aşağıdaki 5 adımlı animasyonlu akış; sepete yakıt ve market ürünü ekl
 
 ![Uçtan Uca Satış Akışı](docs/sale-flow.svg)
 
+### Olay Güdümlü Vardiya Mutabakatı (`ILocalEventBus`)
+
+Satış kapatma işlemi ile günlük vardiya mutabakatı (`DailyShiftSummary`) arasındaki bağı gevşek tutmak ve her iki işlemi **tek atomik veritabanı transaction'ı (Unit of Work)** içinde garanti altına almak için ABP'nin `ILocalEventBus` altyapısı kullanılır. Herhangi bir hata durumunda hem `Sale` hem de `DailyShiftSummary` değişiklikleri otomatik olarak geri alınır (*rollback*).
+
+![ILocalEventBus Olay Akışı](docs/eventbus-flow.svg)
+
+> **Etkileşimli Simülatör:** Adım adım oynatma ve hata/rollback simülasyonu için [`docs/eventbus-interactive.html`](docs/eventbus-interactive.html) dosyasını tarayıcınızda açabilirsiniz.
+
 ---
 
 ## 4. Çözüm Yapısı
