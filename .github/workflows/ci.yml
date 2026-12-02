@@ -112,8 +112,10 @@ jobs:
             echo "Health check timed out."
             exit 1
           fi
-          curl -fsS http://127.0.0.1:8080/swagger/v1/swagger.json | grep -q "/api/app/sale"
-          curl -fsS http://127.0.0.1:8080/BBAY | grep -qi "bbay"
+          curl -fsS http://127.0.0.1:8080/swagger/v1/swagger.json -o /tmp/swagger.json
+          grep -q "/api/app/sale" /tmp/swagger.json
+          curl -fsSL http://127.0.0.1:8080/BBAY -o /tmp/bbay.html
+          grep -qi "bbay" /tmp/bbay.html
 
       - name: Collect Container Logs on Failure
         if: failure()
