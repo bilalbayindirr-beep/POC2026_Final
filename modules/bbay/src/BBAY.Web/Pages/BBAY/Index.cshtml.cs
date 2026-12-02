@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace BBAY.Web.Pages.BBAY;
 
+[Authorize(BBAYPermissions.Sales.Default)]
 public class IndexModel : BBAYPageModel
 {
     private readonly ISaleAppService _saleAppService;
@@ -14,6 +15,7 @@ public class IndexModel : BBAYPageModel
     public List<CampaignRuleDto> Campaigns { get; set; } = new();
     public List<SaleDto> RecentSales { get; set; } = new();
     public bool CanCreateSale { get; set; }
+    public bool CanViewCampaigns { get; set; }
 
     public IndexModel(
         ISaleAppService saleAppService,
@@ -33,5 +35,6 @@ public class IndexModel : BBAYPageModel
         RecentSales = new List<SaleDto>(recentResult.Items);
 
         CanCreateSale = await AuthorizationService.IsGrantedAsync(BBAYPermissions.Sales.Create);
+        CanViewCampaigns = await AuthorizationService.IsGrantedAsync(BBAYPermissions.Campaigns.Default);
     }
 }

@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using BBAY.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
 
 namespace BBAY;
 
+[Authorize]
 public class CampaignAppService : BBAYAppService, ICampaignAppService
 {
     private readonly IRepository<CrossCampaignRule, Guid> _campaignRepository;
@@ -19,6 +21,12 @@ public class CampaignAppService : BBAYAppService, ICampaignAppService
 
     public virtual async Task<ListResultDto<CampaignRuleDto>> GetListAsync()
     {
+        if (!await AuthorizationService.IsGrantedAsync(BBAYPermissions.Campaigns.Default) &&
+            !await AuthorizationService.IsGrantedAsync(BBAYPermissions.Sales.Default))
+        {
+            throw new AbpAuthorizationException();
+        }
+
         var rules = await _campaignRepository.GetListAsync();
         var now = Clock.Now;
 

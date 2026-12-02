@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace BBAY.Web.Pages.BBAY;
 
+[Authorize(BBAYPermissions.Campaigns.Default)]
 public class CampaignsModel : BBAYPageModel
 {
     private readonly ICampaignAppService _campaignAppService;
@@ -13,6 +14,7 @@ public class CampaignsModel : BBAYPageModel
     public List<CampaignRuleDto> Campaigns { get; set; } = new();
     public bool CanCreateCampaign { get; set; }
     public bool CanManageCampaign { get; set; }
+    public bool CanViewSales { get; set; }
     public DateTime DefaultValidFrom { get; set; }
     public DateTime DefaultValidUntil { get; set; }
 
@@ -28,6 +30,7 @@ public class CampaignsModel : BBAYPageModel
 
         CanCreateCampaign = await AuthorizationService.IsGrantedAsync(BBAYPermissions.Campaigns.Create);
         CanManageCampaign = await AuthorizationService.IsGrantedAsync(BBAYPermissions.Campaigns.Manage);
+        CanViewSales = await AuthorizationService.IsGrantedAsync(BBAYPermissions.Sales.Default);
 
         DefaultValidFrom = DateTime.Today;
         DefaultValidUntil = DateTime.Today.AddDays(30);

@@ -1,9 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using BBAY;
+using BBAY.Permissions;
+using BBAY.Web.Menus;
+using BBAY.Web.Pages.BBAY;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+using POC2026.Menus;
 using Shouldly;
+using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Security.Claims;
+using Volo.Abp.SimpleStateChecking;
+using Volo.Abp.UI.Navigation;
 using Xunit;
 
 namespace POC2026.Samples;
@@ -66,5 +78,81 @@ public class FuelDryIntegrationTests : POC2026TestBase
         var campaignsHtml = await GetResponseAsStringAsync("/BBAY/Campaigns");
         campaignsHtml.ShouldContain("1.000 TL");
         campaignsHtml.ShouldContain($"BBAY?campaignId={newCampaign.Id}");
+    }
+
+    [Fact]
+    public async Task Main_Menu_Should_Be_Hidden_When_Unauthenticated_And_Visible_When_Authenticated()
+    {
+        var menuManager = GetRequiredService<IMenuManager>();
+        var currentPrincipalAccessor = GetRequiredService<ICurrentPrincipalAccessor>();
+
+        using (currentPrincipalAccessor.Change(new ClaimsPrincipal()))
+        {
+            var anonymousMenu = await menuManager.GetMainMenuAsync();
+            anonymousMenu.Items.ShouldBeEmpty();
+        }
+
+        var authenticatedMenu = await menuManager.GetMainMenuAsync();
+        authenticatedMenu.Items.Any(x => x.Name == POC2026Menus.Home).ShouldBeTrue();
+        authenticatedMenu.Items.Any(x => x.Name == BBAYMenus.Prefix).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Forecourt_Menu_Pages_And_Services_Should_Require_BBAY_Permissions()
+    {
+        typeof(IndexModel).GetCustomAttribute<AuthorizeAttribute>()?.Policy
+            .ShouldBe(BBAYPermissions.Sales.Default);
+        typeof(CampaignsModel).GetCustomAttribute<AuthorizeAttribute>()?.Policy
+            .ShouldBe(BBAYPermissions.Campaigns.Default);
+        typeof(SaleAppService).GetCustomAttribute<AuthorizeAttribute>()?.Policy
+            .ShouldBe(BBAYPermissions.Sales.Default);
+        typeof(CampaignAppService).GetCustomAttribute<AuthorizeAttribute>()
+            .ShouldNotBeNull();
+
+        var batchChecker = new RequirePermissionsSimpleBatchStateChecker<ApplicationMenuItem>();
+        ApplicationMenuItem forecourtMenu;
+        ApplicationMenuItem simulatorItem;
+        ApplicationMenuItem campaignsItem;
+
+        using (RequirePermissionsSimpleBatchStateChecker<ApplicationMenuItem>.Use(batchChecker))
+        {
+            var menu = new ApplicationMenu(StandardMenus.Main);
+            var contributor = new BBAYMenuContributor();
+            await contributor.ConfigureMenuAsync(new MenuConfigurationContext(menu, ServiceProvider));
+
+            forecourtMenu = menu.Items.Single(x => x.Name == BBAYMenus.Prefix);
+            simulatorItem = forecourtMenu.Items.Single(x => x.Name == BBAYMenus.Simulator);
+            campaignsItem = forecourtMenu.Items.Single(x => x.Name == BBAYMenus.Campaigns);
+        }
+
+        forecourtMenu.StateCheckers.ShouldContain(batchChecker);
+        simulatorItem.StateCheckers.ShouldContain(batchChecker);
+        campaignsItem.StateCheckers.ShouldContain(batchChecker);
+
+        var unauthorizedServices = new ServiceCollection()
+            .AddSingleton<IPermissionChecker>(new DenyAllPermissionChecker())
+            .BuildServiceProvider();
+
+        var checkResult = await batchChecker.IsEnabledAsync(
+            new SimpleBatchStateCheckerContext<ApplicationMenuItem>(
+                unauthorizedServices,
+                new[] { forecourtMenu, simulatorItem, campaignsItem }));
+
+        checkResult[forecourtMenu].ShouldBeFalse();
+        checkResult[simulatorItem].ShouldBeFalse();
+        checkResult[campaignsItem].ShouldBeFalse();
+    }
+
+    private sealed class DenyAllPermissionChecker : IPermissionChecker
+    {
+        public Task<bool> IsGrantedAsync(string name) => Task.FromResult(false);
+
+        public Task<bool> IsGrantedAsync(ClaimsPrincipal? claimsPrincipal, string name) => Task.FromResult(false);
+
+        public Task<MultiplePermissionGrantResult> IsGrantedAsync(string[] names)
+            => Task.FromResult(new MultiplePermissionGrantResult(names, PermissionGrantResult.Prohibited));
+
+        public Task<MultiplePermissionGrantResult> IsGrantedAsync(ClaimsPrincipal? claimsPrincipal, string[] names)
+            => Task.FromResult(new MultiplePermissionGrantResult(names, PermissionGrantResult.Prohibited));
     }
 }

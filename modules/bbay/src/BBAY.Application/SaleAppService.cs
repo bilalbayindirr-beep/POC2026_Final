@@ -9,6 +9,7 @@ using Volo.Abp.Domain.Repositories;
 
 namespace BBAY;
 
+[Authorize(BBAYPermissions.Sales.Default)]
 public class SaleAppService : BBAYAppService, ISaleAppService
 {
     private readonly IRepository<Sale, Guid> _saleRepository;

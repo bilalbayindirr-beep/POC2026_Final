@@ -4,7 +4,6 @@ using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Identity.Web.Navigation;
 using Volo.Abp.SettingManagement.Web.Navigation;
 using Volo.Abp.UI.Navigation;
-using Volo.Abp.Identity.Web.Navigation;
 namespace POC2026.Menus;
 public class POC2026MenuContributor : IMenuContributor
 {
@@ -27,11 +26,12 @@ public class POC2026MenuContributor : IMenuContributor
                 "~/",
                 icon: "fas fa-home",
                 order: 0
-            )
+            ).RequireAuthenticated()
         );
         //Administration
         var administration = context.Menu.GetAdministration();
         administration.Order = 5;
+        administration.RequireAuthenticated();
         //Administration->Identity
         administration.SetSubItemOrder(IdentityMenuNames.GroupName, 2);
         //Administration->Settings

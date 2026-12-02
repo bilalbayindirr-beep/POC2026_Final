@@ -163,6 +163,7 @@ $(function () {
 
     function calculatePreview() {
         if (fuelLines.length === 0 && dryLines.length === 0) {
+            highlightActiveCampaignRow($('#campaignRuleSelect').val());
             renderCart(null);
             return;
         }
@@ -173,6 +174,7 @@ $(function () {
             data: JSON.stringify(buildPayload())
         }).then(function (result) {
             renderCart(result);
+            highlightActiveCampaignRow(result.appliedCampaignRuleId || $('#campaignRuleSelect').val());
         }, function () {
             renderCart(null);
             $('#previewCampaignName').text('Kampanya uygulanamadı').attr('title', 'Kampanya uygulanamadı');
@@ -277,6 +279,9 @@ $(function () {
     $('#btnTestAutoBestCampaign').on('click', function () {
         var $usableBtns = $('.btn-fill-campaign[data-usable="true"][data-mode="eligible"]');
         if ($usableBtns.length === 0) {
+            $('#campaignRuleSelect').val('');
+            highlightActiveCampaignRow(null);
+            calculatePreview();
             return;
         }
 
@@ -298,16 +303,41 @@ $(function () {
             }
         });
 
-        fuelLines = [createFuelLineForThreshold(maxMinFuel, false)];
-        dryLines = categories.map(function (cat) {
-            return createSampleDryLine(cat);
+        var addedAny = false;
+        var currentFuelTotal = fuelLines.reduce(function (sum, line) {
+            return sum + (Number(line.liters) || 0) * (Number(line.unitPrice) || 0);
+        }, 0);
+
+        if (fuelLines.length === 0) {
+            fuelLines.push(createFuelLineForThreshold(maxMinFuel, false));
+            addedAny = true;
+        } else if (currentFuelTotal < maxMinFuel) {
+            fuelLines.push(createFuelLineForThreshold(maxMinFuel - currentFuelTotal, false));
+            addedAny = true;
+        }
+
+        var existingDryCategories = {};
+        dryLines.forEach(function (line) {
+            existingDryCategories[line.category] = true;
+        });
+
+        categories.forEach(function (cat) {
+            if (!existingDryCategories[cat]) {
+                dryLines.push(createSampleDryLine(cat));
+                existingDryCategories[cat] = true;
+                addedAny = true;
+            }
         });
 
         $('#campaignRuleSelect').val('');
         highlightActiveCampaignRow(null);
         renderCart(null);
         calculatePreview();
-        abp.notify.info('Tüm aktif kategoriler için en uygun kampanya testi sepete yüklendi.');
+        abp.notify.info(
+            addedAny
+                ? 'Mevcut sepet korundu; eksik aktif kampanya kalemleri eklendi ve en uygun kampanya hesaplandı.'
+                : 'Mevcut sepet korunarak otomatik en uygun kampanya (CampaignManager) hesaplandı.'
+        );
     });
 
     $('#btnPresetFuel1200').on('click', function () {
