@@ -384,6 +384,18 @@ $(function () {
     });
 
     $('#btnCompleteSale').on('click', function () {
+        var $btn = $(this);
+        if ($btn.attr('data-can-create-sale') !== 'true') {
+            abp.notify.warn('Satış fişi kesmek için BBAY.Sales.Create yetkisine sahip bir hesapla giriş yapın (ör. admin / Password1).');
+            return;
+        }
+
+        if (fuelLines.length === 0 && dryLines.length === 0) {
+            abp.notify.warn('Satışı tamamlamak için sepete en az bir yakıt veya market kalemi ekleyin.');
+            return;
+        }
+
+        $btn.prop('disabled', true);
         abp.ajax({
             url: abp.appPath + 'api/app/sale',
             type: 'POST',
@@ -399,6 +411,8 @@ $(function () {
             highlightActiveCampaignRow(null);
             renderCart(null);
             refreshDashboard();
+        }).always(function () {
+            $btn.prop('disabled', false);
         });
     });
 

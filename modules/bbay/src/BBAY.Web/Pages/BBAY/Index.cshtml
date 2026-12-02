@@ -44,6 +44,12 @@
                     <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
                 </a>
             }
+            else if (!Model.CanCreateSale)
+            {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="Mevcut kullanıcıda satış fişi kesme yetkisi (BBAY.Sales.Create) tanımlı değil.">
+                    <i class="fas fa-lock me-1"></i>Satış Yetkisi Eksik (<code>BBAY.Sales.Create</code>)
+                </span>
+            }
             <a href="~/BBAY/Campaigns" class="btn btn-outline-primary btn-sm">
                 <i class="fas fa-tags me-1"></i>@L["Menu:BBAY.Campaigns"]
             </a>
@@ -370,7 +376,11 @@
                                 <button type="button" class="btn btn-sm btn-outline-primary" id="btnPreviewSale">
                                     <i class="fas fa-calculator me-1"></i>Önizleme Hesapla
                                 </button>
-                                <button type="button" class="btn btn-sm btn-primary" id="btnCompleteSale" @(Model.CanCreateSale ? "" : "disabled")>
+                                <button type="button"
+                                        class="btn btn-sm btn-primary @(Model.CanCreateSale ? "" : "opacity-75")"
+                                        id="btnCompleteSale"
+                                        data-can-create-sale="@(Model.CanCreateSale ? "true" : "false")"
+                                        title="@(Model.CanCreateSale ? "Sepetteki kalemlerle satış fişi kes" : "Satış fişi kesmek için BBAY.Sales.Create yetkisi gerekir")">
                                     <i class="fas fa-check-circle me-1"></i>Satışı Tamamla (Fiş Kes)
                                 </button>
                             </div>
