@@ -1,19 +1,10 @@
-@media (min-width: 992px) {
-    body:has(.bbay-campaigns-page) .lpx-footbar-container {
-        display: none !important;
-    }
+.bbay-campaigns-page .card {
+    margin-bottom: 0;
+}
 
-    body:has(.bbay-campaigns-page) .lpx-content {
-        padding-top: 0.5rem !important;
-        padding-bottom: 0.5rem !important;
-    }
-
-    body:has(.bbay-campaigns-page) .lpx-topbar-container {
-        margin-bottom: 0 !important;
-    }
-
-    .bbay-campaigns-page .bbay-campaigns-table-wrap {
-        max-height: calc(100dvh - 170px);
-        overflow-y: auto;
-    }
+.bbay-campaigns-page .bbay-campaigns-table th,
+.bbay-campaigns-page .bbay-campaigns-table td {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    font-size: 0.85rem;
 }

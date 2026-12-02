@@ -44,24 +44,6 @@ $(function () {
         return { fuelType: 1, pumpNumber: 1, liters: 1, unitPrice: belowPrice };
     }
 
-    function fitSimulatorToViewport() {
-        var $page = $('.bbay-simulator-page');
-        if (!$page.length) {
-            return;
-        }
-        if (window.innerWidth < 992 || window.innerHeight < 600) {
-            $page.css('height', '');
-            return;
-        }
-        var topOffset = $page[0].getBoundingClientRect().top + window.scrollY;
-        var available = Math.floor(window.innerHeight - topOffset - 8);
-        if (available >= 520) {
-            $page.css('height', available + 'px');
-        } else {
-            $page.css('height', '');
-        }
-    }
-
     function highlightActiveCampaignRow(ruleId) {
         var normalized = (ruleId || '').toLowerCase();
         $('.campaign-quick-item').each(function () {
@@ -445,9 +427,6 @@ $(function () {
             $btn.prop('disabled', false);
         });
     });
-
-    fitSimulatorToViewport();
-    $(window).on('resize', fitSimulatorToViewport);
 
     var queryCampaignId = new URLSearchParams(window.location.search).get('campaignId');
     if (queryCampaignId) {
