@@ -1,4 +1,6 @@
 ﻿@page
+@using System.Globalization
+@using System.Linq
 @using Microsoft.AspNetCore.Mvc.Localization
 @using BBAY
 @using BBAY.Localization
@@ -11,7 +13,9 @@
 @inject ICurrentUser CurrentUser
 @inject IPageLayout PageLayout
 @{
-    PageLayout.Content.Title = L["Menu:BBAY.Simulator"].Value;
+    ViewBag.Title = L["Menu:BBAY.Simulator"].Value;
+    PageLayout.Content.BreadCrumb.ShowCurrent = false;
+    PageLayout.Content.ShowToolbar = false;
     PageLayout.Content.MenuItemName = BBAYMenus.Simulator;
 }
 
@@ -24,14 +28,22 @@
 }
 
 <div class="bbay-simulator-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <div>
-            <h3 class="mb-1">
+    <div class="bbay-pos-topbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2">
+            <h5 class="mb-0 fw-bold">
                 <i class="fas fa-gas-pump text-primary me-2"></i>@L["Simulator:Title"]
-            </h3>
-            <p class="text-muted mb-0">@L["Simulator:Subtitle"]</p>
+            </h5>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (!CurrentUser.IsAuthenticated)
+            {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="Satış fişi kesmek (POST /api/app/sale) için oturum açın; sepet önizlemesi açıktır.">
+                    <i class="fas fa-lock me-1"></i>Kasa Oturumu: <code>admin</code> / <code>Password1</code>
+                </span>
+                <a href="~/Account/Login?ReturnUrl=/BBAY" class="btn btn-sm btn-warning">
+                    <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
+                </a>
+            }
             <a href="~/BBAY/Campaigns" class="btn btn-outline-primary btn-sm">
                 <i class="fas fa-tags me-1"></i>@L["Menu:BBAY.Campaigns"]
             </a>
@@ -41,171 +53,261 @@
         </div>
     </div>
 
-    @if (!CurrentUser.IsAuthenticated)
-    {
-        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <i class="fas fa-lock me-1"></i>
-                <strong>Kasa Oturumu Gerekli:</strong> Sepet ve kampanya önizlemesi açıktır; satış fişi kesmek (<code>POST /api/app/sale</code>) için yetkili kasa hesabıyla oturum açın.
-                Varsayılan test hesabı: <code>admin</code> / <code>Password1</code>
-            </div>
-            <a href="~/Account/Login?ReturnUrl=/BBAY" class="btn btn-sm btn-warning">
-                <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
-            </a>
-        </div>
-    }
-
     <!-- Günlük Vardiya Özeti (ILocalEventHandler<SaleCompletedEvent> çıktısı) -->
-    <div class="row g-3 mb-4">
+    <div class="row g-2 mb-2 bbay-kpi-row">
         <div class="col-md-3 col-sm-6">
             <div class="card kpi-card h-100 border-start border-4 border-primary">
-                <div class="card-body">
-                    <div class="text-muted small text-uppercase">Vardiya Fiş Sayısı</div>
-                    <div class="fs-3 fw-bold" id="kpiSaleCount">@Model.TodaySummary.CompletedSaleCount</div>
-                    <span class="badge bg-light text-dark border mt-1">ILocalEventHandler</span>
+                <div class="card-body py-1 px-3 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-w-0">
+                        <div class="text-muted text-uppercase bbay-kpi-label">Vardiya Fiş Sayısı</div>
+                        <span class="badge bg-light text-dark border bbay-micro-badge">ILocalEventHandler</span>
+                    </div>
+                    <div class="fs-5 fw-bold text-nowrap" id="kpiSaleCount">@Model.TodaySummary.CompletedSaleCount</div>
                 </div>
             </div>
         </div>
         <div class="col-md-3 col-sm-6">
             <div class="card kpi-card h-100 border-start border-4 border-info">
-                <div class="card-body">
-                    <div class="text-muted small text-uppercase">Toplam Pompa Litresi</div>
-                    <div class="fs-3 fw-bold" id="kpiFuelLiters">@Model.TodaySummary.TotalFuelLiters.ToString("N2") L</div>
-                    <div class="small text-muted">Yakıt Ciro: <span id="kpiFuelGross">@Model.TodaySummary.TotalFuelGrossAmount.ToString("N2")</span> TRY</div>
+                <div class="card-body py-1 px-3 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-w-0">
+                        <div class="text-muted text-uppercase bbay-kpi-label">Toplam Pompa Litresi</div>
+                        <div class="text-muted bbay-kpi-sub">Ciro: <span id="kpiFuelGross">@Model.TodaySummary.TotalFuelGrossAmount.ToString("N2")</span> TRY</div>
+                    </div>
+                    <div class="fs-5 fw-bold text-nowrap" id="kpiFuelLiters">@Model.TodaySummary.TotalFuelLiters.ToString("N2") L</div>
                 </div>
             </div>
         </div>
         <div class="col-md-3 col-sm-6">
             <div class="card kpi-card h-100 border-start border-4 border-success">
-                <div class="card-body">
-                    <div class="text-muted small text-uppercase">Market Brüt Ciro</div>
-                    <div class="fs-3 fw-bold" id="kpiDryGross">@Model.TodaySummary.TotalDryGrossAmount.ToString("N2") TRY</div>
-                    <div class="small text-success">Kullandırılan İndirim: <span id="kpiDiscount">@Model.TodaySummary.TotalDiscountAmount.ToString("N2")</span> TRY</div>
+                <div class="card-body py-1 px-3 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-w-0">
+                        <div class="text-muted text-uppercase bbay-kpi-label">Market Brüt Ciro</div>
+                        <div class="text-success bbay-kpi-sub">İndirim: <span id="kpiDiscount">@Model.TodaySummary.TotalDiscountAmount.ToString("N2")</span> TRY</div>
+                    </div>
+                    <div class="fs-5 fw-bold text-nowrap" id="kpiDryGross">@Model.TodaySummary.TotalDryGrossAmount.ToString("N2") TRY</div>
                 </div>
             </div>
         </div>
         <div class="col-md-3 col-sm-6">
             <div class="card kpi-card h-100 border-start border-4 border-dark">
-                <div class="card-body">
-                    <div class="text-muted small text-uppercase">Vardiya Net Tahsilat</div>
-                    <div class="fs-3 fw-bold text-primary" id="kpiNetTotal">@Model.TodaySummary.TotalNetAmount.ToString("N2") TRY</div>
-                    <div class="small text-muted">Tarih: @Model.TodaySummary.ShiftDate.ToString("yyyy-MM-dd")</div>
+                <div class="card-body py-1 px-3 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-w-0">
+                        <div class="text-muted text-uppercase bbay-kpi-label">Vardiya Net Tahsilat</div>
+                        <div class="text-muted bbay-kpi-sub">Tarih: @Model.TodaySummary.ShiftDate.ToString("yyyy-MM-dd")</div>
+                    </div>
+                    <div class="fs-5 fw-bold text-primary text-nowrap" id="kpiNetTotal">@Model.TodaySummary.TotalNetAmount.ToString("N2") TRY</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <!-- Sol Kolon: Hızlı Kasa Butonları ve Satır Ekleme -->
-        <div class="col-lg-5">
-            <div class="card mb-3">
-                <div class="card-body">
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-sm btn-primary" id="btnPresetFuel1200">
-                            + 1.200 ₺ Kurşunsuz 95 (30L x 40₺)
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnPresetFuel600">
-                            + 600 ₺ Motorin (15L x 40₺)
-                        </button>
-                        <button type="button" class="btn btn-sm btn-success" id="btnPresetCoffee">
-                            + 2x Filtre Kahve (80 ₺)
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success" id="btnPresetWiper">
-                            + 1x Cam Suyu 5L (150 ₺)
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" id="btnPresetZeroLiters">
-                            Validasyon Kontrolü: 0 Litre Girişi
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearCart">
-                            Sepeti Temizle
+    <div class="row g-2 bbay-pos-main">
+        <!-- Sol Kolon: Kampanya Test Kısayolları ve Sekmeli Ürün Girişi -->
+        <div class="col-lg-5 bbay-pos-col">
+            <div class="card border-primary shadow-sm bbay-campaigns-card">
+                <div class="card-header bg-primary text-white py-1 px-2 d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold small">
+                        <i class="fas fa-bolt me-1"></i>Kampanyaları Tek Tıkla Test Et
+                    </span>
+                    <span class="badge bg-light text-primary">@Model.Campaigns.Count kural</span>
+                </div>
+                <div class="card-body p-0 d-flex flex-column min-h-0 flex-grow-1">
+                    @if (Model.Campaigns.Count == 0)
+                    {
+                        <div class="text-center text-muted small py-3">
+                            Tanımlı kampanya kuralı bulunamadı.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="list-group list-group-flush campaign-quick-list">
+                            @foreach (var rule in Model.Campaigns)
+                            {
+                                var statusBadgeClass = rule.StatusKey switch
+                                {
+                                    "Common:Active" => "bg-success",
+                                    "Common:Expired" => "bg-danger",
+                                    "Common:Inactive" => "bg-secondary",
+                                    _ => "bg-warning text-dark"
+                                };
+                                <div class="list-group-item px-2 py-1 campaign-quick-item" data-campaign-row-id="@rule.Id">
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
+                                                <span class="text-truncate">@rule.Name</span>
+                                                <span class="badge @statusBadgeClass bbay-micro-badge">@L[rule.StatusKey]</span>
+                                            </div>
+                                            <div class="text-muted bbay-kpi-sub text-truncate">
+                                                Min. @rule.MinimumFuelAmount.ToString("N2") @rule.Currency Yakıt + @L[$"DryCategory:{rule.TargetDryCategory}"] &rarr; %@rule.DiscountPercentage.ToString("N0") İndirim
+                                            </div>
+                                        </div>
+                                        <div class="btn-group btn-group-sm flex-shrink-0">
+                                            <button type="button"
+                                                    class="btn @(rule.IsCurrentlyUsable ? "btn-primary" : "btn-outline-danger") btn-fill-campaign text-nowrap"
+                                                    data-rule-id="@rule.Id"
+                                                    data-rule-name="@rule.Name"
+                                                    data-min-fuel="@rule.MinimumFuelAmount.ToString(CultureInfo.InvariantCulture)"
+                                                    data-category="@((int)rule.TargetDryCategory)"
+                                                    data-usable="@(rule.IsCurrentlyUsable ? "true" : "false")"
+                                                    data-mode="eligible">
+                                                <i class="fas fa-cart-plus me-1"></i>Sepete Ekle
+                                            </button>
+                                            @if (rule.IsCurrentlyUsable && rule.MinimumFuelAmount >= 0.02m)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary btn-fill-campaign text-nowrap"
+                                                        data-rule-id="@rule.Id"
+                                                        data-rule-name="@rule.Name"
+                                                        data-min-fuel="@rule.MinimumFuelAmount.ToString(CultureInfo.InvariantCulture)"
+                                                        data-category="@((int)rule.TargetDryCategory)"
+                                                        data-usable="true"
+                                                        data-mode="below-threshold"
+                                                        title="Eşik altı yakıtla indirimsiz durumu test et">
+                                                    Eşik Altı
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (Model.Campaigns.Any(x => x.IsCurrentlyUsable))
+                {
+                    <div class="card-footer bg-transparent border-top p-1">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100" id="btnTestAutoBestCampaign">
+                            <i class="fas fa-magic me-1"></i>Tüm Aktif Kategorilerle Otomatik En İyi Kampanyayı Test Et (CampaignManager)
                         </button>
                     </div>
-                </div>
+                }
             </div>
 
-            <div class="card mb-3">
-                <div class="card-header fw-semibold">
-                    <i class="fas fa-gas-pump me-1 text-primary"></i>Yakıt Kalemi Ekle (Fuel)
+            <div class="card bbay-entry-card">
+                <div class="card-header py-1 px-2">
+                    <ul class="nav nav-tabs card-header-tabs bbay-compact-tabs small" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active py-1 px-2" data-bs-toggle="tab" data-bs-target="#tabQuickPresets" type="button" role="tab" aria-controls="tabQuickPresets" aria-selected="true">
+                                <i class="fas fa-bolt me-1"></i>Hızlı Ekle
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-1 px-2" data-bs-toggle="tab" data-bs-target="#tabManualFuel" type="button" role="tab" aria-controls="tabManualFuel" aria-selected="false">
+                                <i class="fas fa-gas-pump me-1 text-primary"></i>Yakıt Girişi
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-1 px-2" data-bs-toggle="tab" data-bs-target="#tabManualDry" type="button" role="tab" aria-controls="tabManualDry" aria-selected="false">
+                                <i class="fas fa-mug-hot me-1 text-success"></i>Market Girişi
+                            </button>
+                        </li>
+                    </ul>
                 </div>
-                <div class="card-body">
-                    <div class="row g-2">
-                        <div class="col-md-6">
-                            <label class="form-label form-label-sm">Yakıt Tipi</label>
-                            <select class="form-select form-select-sm" id="fuelTypeSelect">
-                                <option value="1">Kurşunsuz 95</option>
-                                <option value="2">Motorin</option>
-                                <option value="3">LPG</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label form-label-sm">Pompa No</label>
-                            <input type="number" class="form-control form-control-sm" id="fuelPumpInput" value="1" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label form-label-sm">Litre</label>
-                            <input type="number" step="0.01" class="form-control form-control-sm" id="fuelLitersInput" value="30" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label form-label-sm">Birim Fiyat (TRY)</label>
-                            <input type="number" step="0.01" class="form-control form-control-sm" id="fuelPriceInput" value="40" />
+                <div class="card-body p-2 tab-content">
+                    <div class="tab-pane fade show active" id="tabQuickPresets" role="tabpanel">
+                        <div class="bbay-preset-grid">
+                            <button type="button" class="btn btn-sm btn-primary text-truncate" id="btnPresetFuel1200">
+                                + 1.200 ₺ Kurşunsuz 95 (30L)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary text-truncate" id="btnPresetFuel600">
+                                + 600 ₺ Motorin (15L)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-success text-truncate" id="btnPresetCoffee">
+                                + 2x Filtre Kahve (80 ₺)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success text-truncate" id="btnPresetWater">
+                                + 2x Su 6'lı (50 ₺)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success text-truncate" id="btnPresetWiper">
+                                + 1x Cam Suyu 5L (150 ₺)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success text-truncate" id="btnPresetSnack">
+                                + 2x Kuruyemiş (60 ₺)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger text-truncate" id="btnPresetZeroLiters">
+                                Validasyon: 0 Litre Girişi
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary text-truncate" id="btnClearCart">
+                                Sepeti Temizle
+                            </button>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-primary mt-2 w-100" id="btnAddFuel">
-                        <i class="fas fa-plus me-1"></i>Yakıt Satırı Ekle
-                    </button>
-                </div>
-            </div>
 
-            <div class="card">
-                <div class="card-header fw-semibold">
-                    <i class="fas fa-mug-hot me-1 text-success"></i>Market Kalemi Ekle (Dry)
-                </div>
-                <div class="card-body">
-                    <div class="row g-2">
-                        <div class="col-md-4">
-                            <label class="form-label form-label-sm">Ürün Kodu</label>
-                            <input type="text" class="form-control form-control-sm" id="dryCodeInput" value="DRY-COF-01" />
+                    <div class="tab-pane fade" id="tabManualFuel" role="tabpanel">
+                        <div class="row g-1">
+                            <div class="col-6">
+                                <label class="form-label form-label-sm mb-0">Yakıt Tipi</label>
+                                <select class="form-select form-select-sm" id="fuelTypeSelect">
+                                    <option value="1">Kurşunsuz 95</option>
+                                    <option value="2">Motorin</option>
+                                    <option value="3">LPG</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label form-label-sm mb-0">Pompa No</label>
+                                <input type="number" class="form-control form-control-sm" id="fuelPumpInput" value="1" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label form-label-sm mb-0">Litre</label>
+                                <input type="number" step="0.01" class="form-control form-control-sm" id="fuelLitersInput" value="30" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label form-label-sm mb-0">Birim Fiyat (TRY)</label>
+                                <input type="number" step="0.01" class="form-control form-control-sm" id="fuelPriceInput" value="40" />
+                            </div>
                         </div>
-                        <div class="col-md-8">
-                            <label class="form-label form-label-sm">Ürün Adı</label>
-                            <input type="text" class="form-control form-control-sm" id="dryNameInput" value="Filtre Kahve" />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label form-label-sm">Kategori</label>
-                            <select class="form-select form-select-sm" id="dryCategorySelect">
-                                <option value="1">Kahve</option>
-                                <option value="2">Su</option>
-                                <option value="3">Oto Bakım</option>
-                                <option value="4">Atıştırmalık</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label form-label-sm">Adet</label>
-                            <input type="number" class="form-control form-control-sm" id="dryQtyInput" value="2" />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label form-label-sm">Birim Fiyat (TRY)</label>
-                            <input type="number" step="0.01" class="form-control form-control-sm" id="dryPriceInput" value="80" />
-                        </div>
+                        <button type="button" class="btn btn-sm btn-primary mt-2 w-100" id="btnAddFuel">
+                            <i class="fas fa-plus me-1"></i>Yakıt Satırı Ekle
+                        </button>
                     </div>
-                    <button type="button" class="btn btn-sm btn-success mt-2 w-100" id="btnAddDry">
-                        <i class="fas fa-plus me-1"></i>Market Satırı Ekle
-                    </button>
+
+                    <div class="tab-pane fade" id="tabManualDry" role="tabpanel">
+                        <div class="row g-1">
+                            <div class="col-4">
+                                <label class="form-label form-label-sm mb-0">Ürün Kodu</label>
+                                <input type="text" class="form-control form-control-sm" id="dryCodeInput" value="DRY-COF-01" />
+                            </div>
+                            <div class="col-8">
+                                <label class="form-label form-label-sm mb-0">Ürün Adı</label>
+                                <input type="text" class="form-control form-control-sm" id="dryNameInput" value="Filtre Kahve" />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label form-label-sm mb-0">Kategori</label>
+                                <select class="form-select form-select-sm" id="dryCategorySelect">
+                                    <option value="1">Kahve</option>
+                                    <option value="2">Su</option>
+                                    <option value="3">Oto Bakım</option>
+                                    <option value="4">Atıştırmalık</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label form-label-sm mb-0">Adet</label>
+                                <input type="number" class="form-control form-control-sm" id="dryQtyInput" value="2" />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label form-label-sm mb-0">Birim Fiyat (TRY)</label>
+                                <input type="number" step="0.01" class="form-control form-control-sm" id="dryPriceInput" value="80" />
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-success mt-2 w-100" id="btnAddDry">
+                            <i class="fas fa-plus me-1"></i>Market Satırı Ekle
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Sağ Kolon: Aktif Sepet, Kampanya ve Önizleme -->
-        <div class="col-lg-7">
-            <div class="card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span class="fw-semibold"><i class="fas fa-receipt me-1 text-primary"></i>Aktif Karma Satış Sepeti</span>
+        <!-- Sağ Kolon: Aktif Sepet, Kampanya Önizleme ve Son Fişler -->
+        <div class="col-lg-7 bbay-pos-col">
+            <div class="card bbay-cart-card">
+                <div class="card-header py-1 px-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold small"><i class="fas fa-receipt me-1 text-primary"></i>Aktif Karma Satış Sepeti</span>
                     <span class="badge bg-secondary" id="cartItemBadge">0 kalem</span>
                 </div>
-                <div class="card-body d-flex flex-column">
-                    <div class="table-responsive mb-3">
-                        <table class="table table-sm table-hover align-middle mb-0" id="cartTable">
-                            <thead class="table-light">
+                <div class="card-body p-2 d-flex flex-column min-h-0 flex-grow-1">
+                    <div class="bbay-scroll-area flex-grow-1 min-h-0 mb-2 border rounded">
+                        <table class="table table-sm table-hover align-middle mb-0 bbay-compact-table" id="cartTable">
+                            <thead class="table-light sticky-top">
                                 <tr>
                                     <th>Tip</th>
                                     <th>Kalem</th>
@@ -218,7 +320,7 @@
                             </thead>
                             <tbody id="cartBody">
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-3">
+                                    <td colspan="7" class="text-center text-muted py-2">
                                         Sepet boş. Soldaki hızlı butonlarla yakıt ve market kalemi ekleyin.
                                     </td>
                                 </tr>
@@ -226,8 +328,8 @@
                         </table>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label form-label-sm fw-semibold">Kampanya Değerlendirme Modu</label>
+                    <div class="d-flex align-items-center gap-2 mb-2 flex-shrink-0">
+                        <label for="campaignRuleSelect" class="form-label form-label-sm fw-semibold mb-0 text-nowrap">Kampanya Modu:</label>
                         <select class="form-select form-select-sm" id="campaignRuleSelect">
                             <option value="">Otomatik En Uygun Aktif Kampanya (CampaignManager)</option>
                             @foreach (var rule in Model.Campaigns)
@@ -240,86 +342,86 @@
                         </select>
                     </div>
 
-                    <div class="bg-light rounded p-3 mb-3 border">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Yakıt Toplamı (Fuel):</span>
-                            <strong id="previewFuelTotal">0.00 TRY</strong>
+                    <div class="bg-light rounded p-2 border flex-shrink-0">
+                        <div class="row g-2 small mb-2 pb-1 border-bottom">
+                            <div class="col-6 col-sm-3">
+                                <div class="text-muted bbay-kpi-label">Yakıt (Fuel)</div>
+                                <strong id="previewFuelTotal">0.00 TRY</strong>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <div class="text-muted bbay-kpi-label">Market (Dry)</div>
+                                <strong id="previewDryTotal">0.00 TRY</strong>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <div class="text-muted bbay-kpi-label">Kampanya</div>
+                                <span class="badge bg-info text-dark text-truncate d-inline-block mw-100 align-bottom" id="previewCampaignName">-</span>
+                            </div>
+                            <div class="col-6 col-sm-3 text-sm-end">
+                                <div class="text-success bbay-kpi-label fw-semibold">İndirim</div>
+                                <strong class="text-success" id="previewDiscountTotal">-0.00 TRY</strong>
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Market Brüt (Dry):</span>
-                            <strong id="previewDryTotal">0.00 TRY</strong>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <span class="small text-muted me-1">Net Ödenecek:</span>
+                                <strong class="fs-5 text-primary" id="previewNetTotal">0.00 TRY</strong>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btnPreviewSale">
+                                    <i class="fas fa-calculator me-1"></i>Önizleme Hesapla
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary" id="btnCompleteSale" @(Model.CanCreateSale ? "" : "disabled")>
+                                    <i class="fas fa-check-circle me-1"></i>Satışı Tamamla (Fiş Kes)
+                                </button>
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Uygulanan Kampanya:</span>
-                            <span class="badge bg-info text-dark" id="previewCampaignName">-</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-success fw-semibold">Çapraz Kampanya İndirimi:</span>
-                            <strong class="text-success" id="previewDiscountTotal">-0.00 TRY</strong>
-                        </div>
-                        <hr class="my-2" />
-                        <div class="d-flex justify-content-between fs-5">
-                            <span class="fw-bold">Net Ödenecek Tutar:</span>
-                            <strong class="text-primary" id="previewNetTotal">0.00 TRY</strong>
-                        </div>
-                    </div>
-
-                    <div class="mt-auto d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-primary flex-fill" id="btnPreviewSale">
-                            <i class="fas fa-calculator me-1"></i>Önizleme Hesapla
-                        </button>
-                        <button type="button" class="btn btn-primary flex-fill" id="btnCompleteSale" @(Model.CanCreateSale ? "" : "disabled")>
-                            <i class="fas fa-check-circle me-1"></i>Satışı Tamamla (Fiş Kes)
-                        </button>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Son Tamamlanan Karma Satış Fişleri -->
-    <div class="card">
-        <div class="card-header fw-semibold">
-            <i class="fas fa-history me-1"></i>Son Tamamlanan Karma Satış Fişleri
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0 align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Fiş No</th>
-                            <th>Tarih</th>
-                            <th>Uygulanan Kampanya</th>
-                            <th class="text-end">Yakıt (TRY)</th>
-                            <th class="text-end">Market (TRY)</th>
-                            <th class="text-end">İndirim (TRY)</th>
-                            <th class="text-end">Net (TRY)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recentSalesBody">
-                        @if (Model.RecentSales.Count == 0)
-                        {
+            <!-- Son Tamamlanan Karma Satış Fişleri -->
+            <div class="card bbay-recent-card">
+                <div class="card-header py-1 px-3 fw-semibold small">
+                    <i class="fas fa-history me-1"></i>Son Tamamlanan Karma Satış Fişleri
+                </div>
+                <div class="card-body p-0 bbay-scroll-area flex-grow-1 min-h-0">
+                    <table class="table table-sm table-striped table-hover mb-0 align-middle bbay-compact-table">
+                        <thead class="table-light sticky-top">
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-3">Henüz tamamlanmış karma satış fişi yok.</td>
+                                <th>Fiş No</th>
+                                <th>Tarih</th>
+                                <th>Uygulanan Kampanya</th>
+                                <th class="text-end">Yakıt</th>
+                                <th class="text-end">Market</th>
+                                <th class="text-end">İndirim</th>
+                                <th class="text-end">Net</th>
                             </tr>
-                        }
-                        else
-                        {
-                            @foreach (var sale in Model.RecentSales)
+                        </thead>
+                        <tbody id="recentSalesBody">
+                            @if (Model.RecentSales.Count == 0)
                             {
                                 <tr>
-                                    <td><code>@sale.ReceiptNumber</code></td>
-                                    <td>@sale.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                                    <td>@(string.IsNullOrWhiteSpace(sale.AppliedCampaignName) ? "-" : sale.AppliedCampaignName)</td>
-                                    <td class="text-end">@sale.TotalFuelAmount.ToString("N2")</td>
-                                    <td class="text-end">@sale.TotalDryGrossAmount.ToString("N2")</td>
-                                    <td class="text-end text-success fw-semibold">-@sale.TotalDiscountAmount.ToString("N2")</td>
-                                    <td class="text-end fw-bold">@sale.NetPayableAmount.ToString("N2")</td>
+                                    <td colspan="7" class="text-center text-muted py-2">Henüz tamamlanmış karma satış fişi yok.</td>
                                 </tr>
                             }
-                        }
-                    </tbody>
-                </table>
+                            else
+                            {
+                                @foreach (var sale in Model.RecentSales)
+                                {
+                                    <tr>
+                                        <td><code>@sale.ReceiptNumber</code></td>
+                                        <td class="text-nowrap">@sale.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                        <td>@(string.IsNullOrWhiteSpace(sale.AppliedCampaignName) ? "-" : sale.AppliedCampaignName)</td>
+                                        <td class="text-end">@sale.TotalFuelAmount.ToString("N2")</td>
+                                        <td class="text-end">@sale.TotalDryGrossAmount.ToString("N2")</td>
+                                        <td class="text-end text-success fw-semibold">-@sale.TotalDiscountAmount.ToString("N2")</td>
+                                        <td class="text-end fw-bold">@sale.NetPayableAmount.ToString("N2")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

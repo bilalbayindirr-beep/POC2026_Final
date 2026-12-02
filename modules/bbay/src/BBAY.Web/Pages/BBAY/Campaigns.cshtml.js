@@ -1,6 +1,21 @@
 $(function () {
+    var redirectToPosAfterSave = false;
+
+    $('#btnSaveAndTestCampaign').on('click', function () {
+        redirectToPosAfterSave = true;
+    });
+
+    $('#btnSaveCampaign').on('click', function () {
+        redirectToPosAfterSave = false;
+    });
+
     $('#createCampaignForm').on('submit', function (e) {
         e.preventDefault();
+
+        var submitter = e.originalEvent && e.originalEvent.submitter;
+        var shouldRedirect = submitter
+            ? submitter.id === 'btnSaveAndTestCampaign'
+            : redirectToPosAfterSave;
 
         var payload = {
             name: $('#campName').val(),
@@ -16,7 +31,12 @@ $(function () {
             url: abp.appPath + 'api/app/campaign',
             type: 'POST',
             data: JSON.stringify(payload)
-        }).then(function () {
+        }).then(function (created) {
+            if (shouldRedirect && created && created.id) {
+                window.location.href = abp.appPath + 'BBAY?campaignId=' + encodeURIComponent(created.id);
+                return;
+            }
+
             abp.notify.success('Yeni kampanya kuralı oluşturuldu.');
             location.reload();
         });

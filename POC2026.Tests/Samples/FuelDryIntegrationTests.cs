@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -46,10 +47,24 @@ public class FuelDryIntegrationTests : POC2026TestBase
         summary.CompletedSaleCount.ShouldBeGreaterThanOrEqualTo(1);
         summary.TotalDiscountAmount.ShouldBeGreaterThanOrEqualTo(80m);
 
+        var newCampaign = await _campaignAppService.CreateAsync(new CreateCampaignRuleDto
+        {
+            Name = "800 TL Yakıta Su %50",
+            MinimumFuelAmount = 800m,
+            TargetDryCategory = DryCategory.Water,
+            DiscountPercentage = 50m,
+            ValidFrom = DateTime.UtcNow.AddDays(-1),
+            ValidUntil = DateTime.UtcNow.AddDays(30),
+            IsActive = true
+        });
+
         var simulatorHtml = await GetResponseAsStringAsync("/BBAY");
         simulatorHtml.ShouldContain("Karma");
+        simulatorHtml.ShouldContain("btn-fill-campaign");
+        simulatorHtml.ShouldContain(newCampaign.Id.ToString());
 
         var campaignsHtml = await GetResponseAsStringAsync("/BBAY/Campaigns");
         campaignsHtml.ShouldContain("1.000 TL");
+        campaignsHtml.ShouldContain($"BBAY?campaignId={newCampaign.Id}");
     }
 }

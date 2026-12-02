@@ -11,8 +11,14 @@
 @inject ICurrentUser CurrentUser
 @inject IPageLayout PageLayout
 @{
-    PageLayout.Content.Title = L["Menu:BBAY.Campaigns"].Value;
+    ViewBag.Title = L["Menu:BBAY.Campaigns"].Value;
+    PageLayout.Content.BreadCrumb.ShowCurrent = false;
+    PageLayout.Content.ShowToolbar = false;
     PageLayout.Content.MenuItemName = BBAYMenus.Campaigns;
+}
+
+@section styles {
+    <abp-style src="/Pages/BBAY/Campaigns.cshtml.css" />
 }
 
 @section scripts {
@@ -20,39 +26,37 @@
 }
 
 <div class="bbay-campaigns-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <div>
-            <h3 class="mb-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h5 class="mb-0 fw-bold">
                 <i class="fas fa-tags text-primary me-2"></i>@L["Campaigns:Title"]
-            </h3>
-            <p class="text-muted mb-0">@L["Campaigns:Subtitle"]</p>
+            </h5>
+            <span class="text-muted small d-none d-md-inline">@L["Campaigns:Subtitle"]</span>
         </div>
-        <a href="~/BBAY" class="btn btn-outline-primary btn-sm">
-            <i class="fas fa-cash-register me-1"></i>@L["Menu:BBAY.Simulator"]
-        </a>
-    </div>
-
-    @if (!CurrentUser.IsAuthenticated)
-    {
-        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <i class="fas fa-lock me-1"></i>
-                Kampanya eklemek veya durum değiştirmek için <code>admin</code> / <code>Password1</code> ile giriş yapın.
-            </div>
-            <a href="~/Account/Login?ReturnUrl=/BBAY/Campaigns" class="btn btn-sm btn-warning">
-                <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (!CurrentUser.IsAuthenticated)
+            {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                    <i class="fas fa-lock me-1"></i>Yönetim: <code>admin</code> / <code>Password1</code>
+                </span>
+                <a href="~/Account/Login?ReturnUrl=/BBAY/Campaigns" class="btn btn-sm btn-warning">
+                    <i class="fas fa-right-to-bracket me-1"></i>Giriş Yap
+                </a>
+            }
+            <a href="~/BBAY" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-cash-register me-1"></i>@L["Menu:BBAY.Simulator"]
             </a>
         </div>
-    }
+    </div>
 
-    <div class="row g-3">
+    <div class="row g-2">
         <div class="col-lg-8">
             <div class="card">
-                <div class="card-header fw-semibold">Tanımlı Çapraz Kampanya Kuralları</div>
+                <div class="card-header py-1 px-3 fw-semibold small">Tanımlı Çapraz Kampanya Kuralları</div>
                 <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover mb-0 align-middle">
-                            <thead class="table-light">
+                    <div class="table-responsive bbay-campaigns-table-wrap">
+                        <table class="table table-sm table-striped table-hover mb-0 align-middle">
+                            <thead class="table-light sticky-top">
                                 <tr>
                                     <th>Kampanya Adı</th>
                                     <th class="text-end">Min. Yakıt</th>
@@ -81,18 +85,19 @@
                                         <td class="small">@rule.ValidFrom.ToString("yyyy-MM-dd") - @rule.ValidUntil.ToString("yyyy-MM-dd")</td>
                                         <td><span class="badge @badgeClass">@L[rule.StatusKey]</span></td>
                                         <td>
-                                            @if (Model.CanManageCampaign)
-                                            {
-                                                <button type="button"
-                                                        class="btn btn-sm @(rule.IsActive ? "btn-outline-secondary" : "btn-outline-success") toggle-campaign-btn"
-                                                        data-id="@rule.Id">
-                                                    @(rule.IsActive ? "Pasif Yap" : "Aktif Yap")
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted small">Yetki yok</span>
-                                            }
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <a href="~/BBAY?campaignId=@rule.Id" class="btn btn-sm btn-primary text-nowrap">
+                                                    <i class="fas fa-cart-plus me-1"></i>Kasada Test Et
+                                                </a>
+                                                @if (Model.CanManageCampaign)
+                                                {
+                                                    <button type="button"
+                                                            class="btn btn-sm @(rule.IsActive ? "btn-outline-secondary" : "btn-outline-success") toggle-campaign-btn text-nowrap"
+                                                            data-id="@rule.Id">
+                                                        @(rule.IsActive ? "Pasif Yap" : "Aktif Yap")
+                                                    </button>
+                                                }
+                                            </div>
                                         </td>
                                     </tr>
                                 }
@@ -105,10 +110,10 @@
 
         <div class="col-lg-4">
             <div class="card">
-                <div class="card-header fw-semibold">
+                <div class="card-header py-1 px-3 fw-semibold small">
                     <i class="fas fa-plus-circle me-1 text-primary"></i>Yeni Kampanya Kuralı Ekle
                 </div>
-                <div class="card-body">
+                <div class="card-body p-2">
                     <form id="createCampaignForm">
                         <div class="mb-2">
                             <label class="form-label form-label-sm">Kampanya Adı</label>
@@ -143,9 +148,14 @@
                                 <input type="date" class="form-control form-control-sm" id="campValidUntil" value="@Model.DefaultValidUntil.ToString("yyyy-MM-dd")" required />
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-sm w-100" @(Model.CanCreateCampaign ? "" : "disabled")>
-                            <i class="fas fa-save me-1"></i>Kampanyayı Kaydet
-                        </button>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-sm" id="btnSaveAndTestCampaign" @(Model.CanCreateCampaign ? "" : "disabled")>
+                                <i class="fas fa-bolt me-1"></i>Kaydet ve Kasada Test Et
+                            </button>
+                            <button type="submit" class="btn btn-outline-primary btn-sm" id="btnSaveCampaign" @(Model.CanCreateCampaign ? "" : "disabled")>
+                                <i class="fas fa-save me-1"></i>Kampanyayı Kaydet
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>

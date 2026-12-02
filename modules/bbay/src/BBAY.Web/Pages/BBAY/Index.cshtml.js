@@ -15,6 +15,61 @@ $(function () {
         4: 'Atıştırmalık'
     };
 
+    var sampleDryProductsByCategory = {
+        1: { productCode: 'DRY-COF-01', productName: 'Filtre Kahve', category: 1, quantity: 2, unitPrice: 80 },
+        2: { productCode: 'DRY-WAT-01', productName: "Doğal Kaynak Suyu (6'lı)", category: 2, quantity: 2, unitPrice: 50 },
+        3: { productCode: 'DRY-CAR-05', productName: 'Cam Suyu 5L', category: 3, quantity: 1, unitPrice: 150 },
+        4: { productCode: 'DRY-SNK-01', productName: 'Karışık Kuruyemiş', category: 4, quantity: 2, unitPrice: 60 }
+    };
+
+    function createSampleDryLine(category) {
+        var template = sampleDryProductsByCategory[category] || sampleDryProductsByCategory[1];
+        return Object.assign({}, template);
+    }
+
+    function createFuelLineForThreshold(minFuelAmount, belowThreshold) {
+        var minFuel = Math.max(0, Number(minFuelAmount) || 0);
+        if (!belowThreshold) {
+            var minFuelKurush = Math.round(minFuel * 100);
+            var liters = minFuelKurush > 0 ? Math.ceil(minFuelKurush / 4000) : 10;
+            return { fuelType: 1, pumpNumber: 1, liters: liters, unitPrice: 40 };
+        }
+
+        if (minFuel >= 80) {
+            var belowLiters = Math.max(1, Math.floor((minFuel * 0.6) / 40));
+            return { fuelType: 1, pumpNumber: 1, liters: belowLiters, unitPrice: 40 };
+        }
+
+        var belowPrice = Math.max(0.01, Number((minFuel * 0.5).toFixed(2)));
+        return { fuelType: 1, pumpNumber: 1, liters: 1, unitPrice: belowPrice };
+    }
+
+    function fitSimulatorToViewport() {
+        var $page = $('.bbay-simulator-page');
+        if (!$page.length) {
+            return;
+        }
+        if (window.innerWidth < 992 || window.innerHeight < 600) {
+            $page.css('height', '');
+            return;
+        }
+        var topOffset = $page[0].getBoundingClientRect().top + window.scrollY;
+        var available = Math.floor(window.innerHeight - topOffset - 8);
+        if (available >= 520) {
+            $page.css('height', available + 'px');
+        } else {
+            $page.css('height', '');
+        }
+    }
+
+    function highlightActiveCampaignRow(ruleId) {
+        var normalized = (ruleId || '').toLowerCase();
+        $('.campaign-quick-item').each(function () {
+            var rowId = ($(this).attr('data-campaign-row-id') || '').toLowerCase();
+            $(this).toggleClass('active-campaign-scenario', Boolean(normalized) && rowId === normalized);
+        });
+    }
+
     function formatMoney(value) {
         return Number(value || 0).toFixed(2);
     }
@@ -41,20 +96,22 @@ $(function () {
 
         if (totalCount === 0) {
             $body.append(
-                '<tr><td colspan="7" class="text-center text-muted py-3">' +
+                '<tr><td colspan="7" class="text-center text-muted py-2">' +
                 'Sepet boş. Soldaki hızlı butonlarla yakıt ve market kalemi ekleyin.' +
                 '</td></tr>'
             );
             $('#previewFuelTotal').text('0.00 TRY');
             $('#previewDryTotal').text('0.00 TRY');
-            $('#previewCampaignName').text('-');
+            $('#previewCampaignName').text('-').attr('title', '');
             $('#previewDiscountTotal').text('-0.00 TRY');
             $('#previewNetTotal').text('0.00 TRY');
             return;
         }
 
+        var fuelGrossTotal = 0;
         fuelLines.forEach(function (line, index) {
             var gross = Number(line.liters) * Number(line.unitPrice);
+            fuelGrossTotal += gross;
             $body.append(
                 '<tr>' +
                 '<td><span class="badge bg-primary">Yakıt</span></td>' +
@@ -68,9 +125,11 @@ $(function () {
             );
         });
 
+        var dryGrossTotal = 0;
         var previewDry = (preview && preview.dryLines) ? preview.dryLines : [];
         dryLines.forEach(function (line, index) {
             var gross = Number(line.quantity) * Number(line.unitPrice);
+            dryGrossTotal += gross;
             var matched = previewDry[index];
             var discount = matched ? matched.discountAmount : 0;
             $body.append(
@@ -87,11 +146,18 @@ $(function () {
         });
 
         if (preview) {
+            var appliedName = preview.appliedCampaignName || 'Kampanya uygulanmadı';
             $('#previewFuelTotal').text(formatMoney(preview.totalFuelAmount) + ' ' + preview.currency);
             $('#previewDryTotal').text(formatMoney(preview.totalDryGrossAmount) + ' ' + preview.currency);
-            $('#previewCampaignName').text(preview.appliedCampaignName || 'Kampanya uygulanmadı');
+            $('#previewCampaignName').text(appliedName).attr('title', appliedName);
             $('#previewDiscountTotal').text('-' + formatMoney(preview.totalDiscountAmount) + ' ' + preview.currency);
             $('#previewNetTotal').text(formatMoney(preview.netPayableAmount) + ' ' + preview.currency);
+        } else {
+            $('#previewFuelTotal').text(formatMoney(fuelGrossTotal) + ' TRY');
+            $('#previewDryTotal').text(formatMoney(dryGrossTotal) + ' TRY');
+            $('#previewCampaignName').text('-').attr('title', '');
+            $('#previewDiscountTotal').text('-0.00 TRY');
+            $('#previewNetTotal').text(formatMoney(fuelGrossTotal + dryGrossTotal) + ' TRY');
         }
     }
 
@@ -107,6 +173,9 @@ $(function () {
             data: JSON.stringify(buildPayload())
         }).then(function (result) {
             renderCart(result);
+        }, function () {
+            renderCart(null);
+            $('#previewCampaignName').text('Kampanya uygulanamadı').attr('title', 'Kampanya uygulanamadı');
         });
     }
 
@@ -131,7 +200,7 @@ $(function () {
             $tbody.empty();
 
             if (!res.items || res.items.length === 0) {
-                $tbody.append('<tr><td colspan="7" class="text-center text-muted py-3">Henüz tamamlanmış karma satış fişi yok.</td></tr>');
+                $tbody.append('<tr><td colspan="7" class="text-center text-muted py-2">Henüz tamamlanmış karma satış fişi yok.</td></tr>');
                 return;
             }
 
@@ -140,7 +209,7 @@ $(function () {
                 $tbody.append(
                     '<tr>' +
                     '<td><code>' + escapeHtml(sale.receiptNumber) + '</code></td>' +
-                    '<td>' + escapeHtml(dateText) + '</td>' +
+                    '<td class="text-nowrap">' + escapeHtml(dateText) + '</td>' +
                     '<td>' + escapeHtml(sale.appliedCampaignName || '-') + '</td>' +
                     '<td class="text-end">' + formatMoney(sale.totalFuelAmount) + '</td>' +
                     '<td class="text-end">' + formatMoney(sale.totalDryGrossAmount) + '</td>' +
@@ -175,6 +244,72 @@ $(function () {
         calculatePreview();
     });
 
+    function applyCampaignScenario($btn) {
+        var ruleId = $btn.attr('data-rule-id') || '';
+        var ruleName = $btn.attr('data-rule-name') || '';
+        var minFuel = parseFloat($btn.attr('data-min-fuel')) || 0;
+        var category = parseInt($btn.attr('data-category'), 10) || 1;
+        var usable = $btn.attr('data-usable') === 'true';
+        var mode = $btn.attr('data-mode') || 'eligible';
+        var isBelowThreshold = mode === 'below-threshold';
+
+        fuelLines = [createFuelLineForThreshold(minFuel, isBelowThreshold)];
+        dryLines = [createSampleDryLine(category)];
+
+        $('#campaignRuleSelect').val(ruleId);
+        highlightActiveCampaignRow(ruleId);
+        renderCart(null);
+        calculatePreview();
+
+        if (usable) {
+            abp.notify.info(
+                isBelowThreshold
+                    ? ('"' + ruleName + '" için eşik altı test sepeti yüklendi.')
+                    : ('"' + ruleName + '" için gereken ürünler sepete eklendi.')
+            );
+        }
+    }
+
+    $(document).on('click', '.btn-fill-campaign', function () {
+        applyCampaignScenario($(this));
+    });
+
+    $('#btnTestAutoBestCampaign').on('click', function () {
+        var $usableBtns = $('.btn-fill-campaign[data-usable="true"][data-mode="eligible"]');
+        if ($usableBtns.length === 0) {
+            return;
+        }
+
+        var maxMinFuel = 0;
+        var seenCategories = {};
+        var categories = [];
+
+        $usableBtns.each(function () {
+            var $btn = $(this);
+            var minFuel = parseFloat($btn.attr('data-min-fuel')) || 0;
+            var category = parseInt($btn.attr('data-category'), 10) || 1;
+
+            if (minFuel > maxMinFuel) {
+                maxMinFuel = minFuel;
+            }
+            if (!seenCategories[category]) {
+                seenCategories[category] = true;
+                categories.push(category);
+            }
+        });
+
+        fuelLines = [createFuelLineForThreshold(maxMinFuel, false)];
+        dryLines = categories.map(function (cat) {
+            return createSampleDryLine(cat);
+        });
+
+        $('#campaignRuleSelect').val('');
+        highlightActiveCampaignRow(null);
+        renderCart(null);
+        calculatePreview();
+        abp.notify.info('Tüm aktif kategoriler için en uygun kampanya testi sepete yüklendi.');
+    });
+
     $('#btnPresetFuel1200').on('click', function () {
         fuelLines.push({ fuelType: 1, pumpNumber: 2, liters: 30, unitPrice: 40 });
         renderCart(null);
@@ -188,13 +323,25 @@ $(function () {
     });
 
     $('#btnPresetCoffee').on('click', function () {
-        dryLines.push({ productCode: 'DRY-COF-01', productName: 'Filtre Kahve', category: 1, quantity: 2, unitPrice: 80 });
+        dryLines.push(createSampleDryLine(1));
+        renderCart(null);
+        calculatePreview();
+    });
+
+    $('#btnPresetWater').on('click', function () {
+        dryLines.push(createSampleDryLine(2));
         renderCart(null);
         calculatePreview();
     });
 
     $('#btnPresetWiper').on('click', function () {
-        dryLines.push({ productCode: 'DRY-CAR-05', productName: 'Cam Suyu 5L', category: 3, quantity: 1, unitPrice: 150 });
+        dryLines.push(createSampleDryLine(3));
+        renderCart(null);
+        calculatePreview();
+    });
+
+    $('#btnPresetSnack').on('click', function () {
+        dryLines.push(createSampleDryLine(4));
         renderCart(null);
         calculatePreview();
     });
@@ -208,6 +355,8 @@ $(function () {
     $('#btnClearCart').on('click', function () {
         fuelLines = [];
         dryLines = [];
+        $('#campaignRuleSelect').val('');
+        highlightActiveCampaignRow(null);
         renderCart(null);
     });
 
@@ -226,6 +375,7 @@ $(function () {
     });
 
     $('#campaignRuleSelect').on('change', function () {
+        highlightActiveCampaignRow($(this).val());
         calculatePreview();
     });
 
@@ -246,8 +396,28 @@ $(function () {
             fuelLines = [];
             dryLines = [];
             $('#campaignRuleSelect').val('');
+            highlightActiveCampaignRow(null);
             renderCart(null);
             refreshDashboard();
         });
     });
+
+    fitSimulatorToViewport();
+    $(window).on('resize', fitSimulatorToViewport);
+
+    var queryCampaignId = new URLSearchParams(window.location.search).get('campaignId');
+    if (queryCampaignId) {
+        var normalizedTarget = queryCampaignId.toLowerCase();
+        var $matchedBtn = $('.btn-fill-campaign[data-mode="eligible"]').filter(function () {
+            return ($(this).attr('data-rule-id') || '').toLowerCase() === normalizedTarget;
+        });
+
+        if ($matchedBtn.length > 0) {
+            applyCampaignScenario($matchedBtn.first());
+        }
+
+        if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    }
 });
